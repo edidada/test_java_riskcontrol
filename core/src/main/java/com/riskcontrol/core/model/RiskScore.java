@@ -3,6 +3,7 @@ package com.riskcontrol.core.model;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 
 @Data
 public class RiskScore implements Serializable {
@@ -45,7 +46,7 @@ public class RiskScore implements Serializable {
 
     private String reason;
 
-    private java.util.Date scoreTime;
+    private Date scoreTime;
 
     private String modelVersion;
 
@@ -85,7 +86,7 @@ public class RiskScore implements Serializable {
 
     private String reviewer;
 
-    private java.util.Date reviewTime;
+    private Date reviewTime;
 
     private String reviewResult;
 
@@ -166,94 +167,4 @@ public class RiskScore implements Serializable {
     private String eventResult;
 
     private String eventComment;
-
-    private String ruleEngineStatus;
-
-    private String ruleEngineResult;
-
-    private String ruleEngineComment;
-
-    private String scoreEngineStatus;
-
-    private String scoreEngineResult;
-
-    private String scoreEngineComment;
-
-    private String modelEngineStatus;
-
-    private String modelEngineResult;
-
-    private String modelEngineComment;
-
-    private String featureEngineStatus;
-
-    private String featureEngineResult;
-
-    private String featureEngineComment;
-
-    private String decisionEngineStatus;
-
-    private String decisionEngineResult;
-
-    private String decisionEngineComment;
-
-    private String monitorEngineStatus;
-
-    private String monitorEngineResult;
-
-    private String monitorEngineComment;
-
-    private String alertEngineStatus;
-
-    private String alertEngineResult;
-
-    private String alertEngineComment;
-
-    private String auditEngineStatus;
-
-    private String auditEngineResult;
-
-    private String auditEngineComment;
-
-    private String reportEngineStatus;
-
-    private String reportEngineResult;
-
-    private String reportEngineComment;
-
-    private String configEngineStatus;
-
-    private String configEngineResult;
-
-    private String configEngineComment;
-
-    private String metricEngineStatus;
-
-    private String metricEngineResult;
-
-    private String metricEngineComment;
-
-    private String decisionEngineV2Status;
-
-    private String decisionEngineV2Result;
-
-    private String decisionEngineV2Comment;
-
-    private String traceEngineStatus;
-
-    private String traceEngineResult;
-
-    private String traceEngineComment;
-
-    private String contextEngineStatus;
-
-    private String contextEngineResult;
-
-    private String contextEngineComment;
-
-    private String eventEngineStatus;
-
-    private String eventEngineResult;
-
-    private String eventEngineComment;
 }
