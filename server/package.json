@@ -1,0 +1,14 @@
+{
+  "name": "risk-control-server",
+  "version": "1.0.0",
+  "description": "Industrial Risk Control Server - HTTP Gateway for Risk Engines",
+  "main": "app.py",
+  "scripts": {
+    "start": "python app.py",
+    "start:prod": "gunicorn -w 4 -b 0.0.0.0:8080 app:app"
+  },
+  "dependencies": {
+    "flask": "^2.3.3",
+    "requests": "^2.31.0"
+  }
+}
