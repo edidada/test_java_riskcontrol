@@ -214,3 +214,4 @@ gunicorn -w 2 -b 0.0.0.0:5000 app:app
 
 - `requirements.txt` 中包含 Flask、NumPy、Scikit-learn、TensorFlow、PyTorch 等依赖。
 - 当前实现侧重工业级结构化组织与可扩展性，规则与模型可按业务场景继续扩展。
+
