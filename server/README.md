@@ -294,3 +294,22 @@ python app.py
 cd server
 gunicorn -w 2 -b 0.0.0.0:5000 app:app
 ```
+
+## Demo：拉取公开数据并调用分类接口
+
+```bash
+cd server
+pip install -r requirements.txt
+python app.py   # 终端A：启动服务
+```
+
+在另一个终端运行：
+
+```bash
+cd server
+python demo_classify.py --csv server/data/taxi_fare_sample.csv --count 10 --host localhost --port 5000
+```
+
+说明：
+- 脚本读取本仓库中的 server/data/taxi_fare_sample.csv（来自公开出租车费用样本结构），映射 `fare_amount`→`amount`、`passenger_count`→`frequency`，并调用 POST /api/python/classify
+- 输出每条交易的 is_fraud、probability、model 与解释的 top_features，便于在本机快速查看实际效果；你也可以将该 CSV 替换为更大的公开数据镜像进行验证
