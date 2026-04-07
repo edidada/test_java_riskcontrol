@@ -61,6 +61,23 @@ def register_routes(app, services):
             logger.error("Risk scoring error: %s", str(e))
             return jsonify({"error": str(e)}), 500
 
+    @app.route('/api/python/classify', methods=['POST'])
+    def classify_supervised():
+        """可解释监督学习分类"""
+        try:
+            data = request.get_json()
+            if not data:
+                return jsonify({"error": "Invalid request body"}), 400
+
+            logger.info("Interpretable classify request: %s", data.get("transaction_id", "unknown"))
+            result = services.ml_classifier.predict(data)
+
+            return jsonify(result), 200
+
+        except Exception as e:
+            logger.error("Interpretable classify error: %s", str(e))
+            return jsonify({"error": str(e)}), 500
+
     @app.route('/api/python/graph', methods=['POST'])
     def analyze_graph():
         """图计算分析"""

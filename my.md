@@ -1,4 +1,7 @@
 # server 实现整理
+是pom.xml parent多模块项目，server是python代码，现在需要加上优先选择逻辑回归或XGBoost，确保模型可解释以满足监管要求。请补充代码
+当前选择：优先使用 XGBoost（已加入 requirements），不可用时回退逻辑回归；联系与区别：LR 线性可解释、训练快、稳健；XGBoost 非线性表现更强、鲁棒性好、可输出特征重要性；合规优先 LR，性能/非线性需求强时选 XGBoost；
+新增接口 POST /api/python/classify，入参：transaction_id、user_id、amount、frequency、timestamp、device_id、latitude、longitude；出参：is_fraud、probability、model、explanation{method, top_features, global_importance}、timestamp。
 
 本文档整理 `server` 文件夹下的实现内容，描述模块结构、核心能力、HTTP 接口与运行方式，方便快速理解与二次开发。
 
@@ -214,4 +217,3 @@ gunicorn -w 2 -b 0.0.0.0:5000 app:app
 
 - `requirements.txt` 中包含 Flask、NumPy、Scikit-learn、TensorFlow、PyTorch 等依赖。
 - 当前实现侧重工业级结构化组织与可扩展性，规则与模型可按业务场景继续扩展。
-

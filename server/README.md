@@ -15,6 +15,7 @@ server/
     ├── routes.py
     ├── feature_engineering.py
     ├── fraud_detection.py
+    ├── ml_classifier.py
     ├── risk_scoring.py
     ├── graph_analytics.py
     ├── cep_engine.py
@@ -26,6 +27,7 @@ server/
 - `riskcontrol/routes.py`：HTTP路由与请求处理
 - `riskcontrol/feature_engineering.py`：特征工程
 - `riskcontrol/fraud_detection.py`：欺诈检测模型与推理
+- `riskcontrol/ml_classifier.py`：可解释监督学习（优先逻辑回归或XGBoost）
 - `riskcontrol/risk_scoring.py`：评分卡模型
 - `riskcontrol/graph_analytics.py`：图计算分析
 - `riskcontrol/cep_engine.py`：复杂事件处理引擎
@@ -148,6 +150,46 @@ python app.py
 }
 ```
 
+### POST /api/python/classify
+
+监督学习分类（优先逻辑回归或XGBoost），返回可解释结果。
+
+请求示例：
+
+```json
+{
+  "transaction_id": "txn_001",
+  "user_id": "user_001",
+  "amount": 12000,
+  "frequency": 6,
+  "timestamp": 1709800000000,
+  "device_id": "android_abc",
+  "latitude": 31.23,
+  "longitude": 121.47
+}
+```
+
+响应示例：
+
+```json
+{
+  "transaction_id": "txn_001",
+  "is_fraud": false,
+  "probability": 0.2145,
+  "model": "LOGISTIC_REGRESSION",
+  "explanation": {
+    "method": "coefficients",
+    "top_features": [
+      {"name": "amount_log", "contribution": 0.12}
+    ],
+    "global_importance": [
+      {"name": "amount_log", "weight": 0.35}
+    ]
+  },
+  "timestamp": 1709800000000
+}
+```
+
 ### POST /api/python/score
 
 评分卡模型评估。
@@ -252,3 +294,22 @@ python app.py
 cd server
 gunicorn -w 2 -b 0.0.0.0:5000 app:app
 ```
+
+## Demo：拉取公开数据并调用分类接口
+
+```bash
+cd server
+pip install -r requirements.txt
+python app.py   # 终端A：启动服务
+```
+
+在另一个终端运行：
+
+```bash
+cd server
+python demo_classify.py --csv server/data/taxi_fare_sample.csv --count 10 --host localhost --port 5000
+```
+
+说明：
+- 脚本读取本仓库中的 server/data/taxi_fare_sample.csv（来自公开出租车费用样本结构），映射 `fare_amount`→`amount`、`passenger_count`→`frequency`，并调用 POST /api/python/classify
+- 输出每条交易的 is_fraud、probability、model 与解释的 top_features，便于在本机快速查看实际效果；你也可以将该 CSV 替换为更大的公开数据镜像进行验证
