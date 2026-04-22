@@ -51,3 +51,76 @@
 2026-04-23 01:10:04.980 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 7 ms
 2026-04-23 01:10:05.091 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
 2026-04-23 01:10:05.096 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 01:25:41.093 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 15049 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:25:41.118 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:25:41.120 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:25:43.879 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:25:45.036 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 01:25:46.585 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:25:49.607 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:25:49.608 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:25:49.626 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:25:49.692 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 82 ms
+2026-04-23 01:25:49.806 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 9.681 seconds (JVM running for 14.867)
+2026-04-23 01:25:50.966 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:25:51.946 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 982 ms
+2026-04-23 01:25:52.136 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-04-23 01:25:52.155 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 19 ms
+2026-04-23 01:25:52.161 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:25:52.167 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 6 ms
+2026-04-23 01:25:52.259 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 01:25:52.261 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 01:27:13.015 [main] INFO  c.r.a.RiskOpsIntegrationTest - Starting RiskOpsIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 19393 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:27:13.042 [main] DEBUG c.r.a.RiskOpsIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:27:13.045 [main] INFO  c.r.a.RiskOpsIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:27:16.286 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:27:17.836 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 01:27:19.051 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:27:21.565 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:27:21.566 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:27:21.584 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:27:21.649 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 83 ms
+2026-04-23 01:27:21.762 [main] INFO  c.r.a.RiskOpsIntegrationTest - Started RiskOpsIntegrationTest in 10.783 seconds (JVM running for 14.247)
+2026-04-23 01:27:22.775 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:23.513 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 741 ms
+2026-04-23 01:27:23.639 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, IP: 127.0.0.1
+2026-04-23 01:27:23.688 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, Execute Time: 49 ms
+2026-04-23 01:27:23.695 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, IP: 127.0.0.1
+2026-04-23 01:27:23.717 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, Execute Time: 23 ms
+2026-04-23 01:27:23.730 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASc148845bb69144f7aa3c8cc4ba87d115/assign, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:23.760 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASc148845bb69144f7aa3c8cc4ba87d115/assign, Method: POST, Execute Time: 30 ms
+2026-04-23 01:27:23.767 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASc148845bb69144f7aa3c8cc4ba87d115/review, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:23.792 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASc148845bb69144f7aa3c8cc4ba87d115/review, Method: POST, Execute Time: 25 ms
+2026-04-23 01:27:23.806 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALT574861bfd4c24b08bf46fced2dc22498, Method: GET, IP: 127.0.0.1
+2026-04-23 01:27:23.811 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALT574861bfd4c24b08bf46fced2dc22498, Method: GET, Execute Time: 5 ms
+2026-04-23 01:27:23.814 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:23.827 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, Execute Time: 13 ms
+2026-04-23 01:27:23.833 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, IP: 127.0.0.1
+2026-04-23 01:27:23.845 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, Execute Time: 12 ms
+2026-04-23 01:27:23.960 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Neither @ContextConfiguration nor @ContextHierarchy found for test class [com.riskcontrol.application.DecisionApiIntegrationTest], using SpringBootContextLoader
+2026-04-23 01:27:23.962 [main] INFO  o.s.t.c.s.AbstractContextLoader - Could not detect default resource locations for test class [com.riskcontrol.application.DecisionApiIntegrationTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-04-23 01:27:23.965 [main] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.riskcontrol.application.DecisionApiIntegrationTest]: DecisionApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-04-23 01:27:23.983 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.riskcontrol.application.RiskControlApplication for test class com.riskcontrol.application.DecisionApiIntegrationTest
+2026-04-23 01:27:24.015 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener]
+2026-04-23 01:27:24.017 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@1b800a11, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@3faa55, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@1ab502f6, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@2a8e30e3, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@31c56721, org.springframework.test.context.support.DirtiesContextTestExecutionListener@4cd51e4e, org.springframework.test.context.transaction.TransactionalTestExecutionListener@7e451790, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@25172993, org.springframework.test.context.event.EventPublishingTestExecutionListener@3f71ae7f, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@5b32e0b1, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@d1d85d0, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@115a7e51, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@23ea3853, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@6f1163f7, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@e4348c0]
+2026-04-23 01:27:24.220 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 19393 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:27:24.223 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:27:24.224 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:27:25.850 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:27:26.212 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-2} inited
+2026-04-23 01:27:26.498 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:27:27.821 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:27:27.821 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:27:27.830 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:27:27.864 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 43 ms
+2026-04-23 01:27:27.901 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 3.862 seconds (JVM running for 20.385)
+2026-04-23 01:27:27.915 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:27.972 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 57 ms
+2026-04-23 01:27:27.981 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-04-23 01:27:28.000 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 19 ms
+2026-04-23 01:27:28.005 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:27:28.013 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 8 ms
+2026-04-23 01:27:28.065 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 01:27:28.067 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 01:27:28.076 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
+2026-04-23 01:27:28.077 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed

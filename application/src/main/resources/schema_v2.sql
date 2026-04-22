@@ -99,3 +99,99 @@ CREATE TABLE IF NOT EXISTS rc_model_result (
 
 CREATE INDEX IF NOT EXISTS idx_rc_model_result_request_id
     ON rc_model_result (request_id);
+
+CREATE TABLE IF NOT EXISTS rc_alert (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    alert_id VARCHAR(64) NOT NULL,
+    request_id VARCHAR(64) NOT NULL,
+    tenant_id VARCHAR(64) NOT NULL,
+    scene_code VARCHAR(64) NOT NULL,
+    alert_type VARCHAR(64) NOT NULL,
+    alert_level VARCHAR(32) NOT NULL,
+    subject_id VARCHAR(64),
+    final_decision VARCHAR(32) NOT NULL,
+    alert_status VARCHAR(32) NOT NULL,
+    title VARCHAR(256),
+    content VARCHAR(1024),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rc_alert_alert_id
+    ON rc_alert (alert_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rc_alert_request_id
+    ON rc_alert (request_id);
+
+CREATE INDEX IF NOT EXISTS idx_rc_alert_query
+    ON rc_alert (tenant_id, scene_code, alert_level, alert_status, create_time);
+
+CREATE INDEX IF NOT EXISTS idx_rc_alert_subject_id
+    ON rc_alert (subject_id);
+
+CREATE TABLE IF NOT EXISTS rc_case (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    case_id VARCHAR(64) NOT NULL,
+    request_id VARCHAR(64) NOT NULL,
+    alert_id VARCHAR(64),
+    tenant_id VARCHAR(64) NOT NULL,
+    case_type VARCHAR(64) NOT NULL,
+    case_status VARCHAR(32) NOT NULL,
+    priority VARCHAR(32) NOT NULL,
+    assignee VARCHAR(64),
+    sla_deadline DATETIME,
+    review_result VARCHAR(32),
+    review_comment VARCHAR(1024),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rc_case_case_id
+    ON rc_case (case_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rc_case_request_id
+    ON rc_case (request_id);
+
+CREATE INDEX IF NOT EXISTS idx_rc_case_query
+    ON rc_case (tenant_id, case_status, assignee, create_time);
+
+CREATE INDEX IF NOT EXISTS idx_rc_case_alert_id
+    ON rc_case (alert_id);
+
+CREATE TABLE IF NOT EXISTS rc_case_log (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    case_id VARCHAR(64) NOT NULL,
+    action VARCHAR(64) NOT NULL,
+    operator_id VARCHAR(64),
+    from_status VARCHAR(32),
+    to_status VARCHAR(32),
+    comment VARCHAR(1024),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_rc_case_log_case_id
+    ON rc_case_log (case_id, create_time);
+
+CREATE TABLE IF NOT EXISTS rc_feedback_label (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    feedback_id VARCHAR(64) NOT NULL,
+    request_id VARCHAR(64) NOT NULL,
+    case_id VARCHAR(64),
+    label_type VARCHAR(32) NOT NULL,
+    label_value VARCHAR(32) NOT NULL,
+    source VARCHAR(64) NOT NULL,
+    feedback_time DATETIME NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_rc_feedback_label_feedback_id
+    ON rc_feedback_label (feedback_id);
+
+CREATE INDEX IF NOT EXISTS idx_rc_feedback_label_request_id
+    ON rc_feedback_label (request_id);
+
+CREATE INDEX IF NOT EXISTS idx_rc_feedback_label_case_id
+    ON rc_feedback_label (case_id);
+
+CREATE INDEX IF NOT EXISTS idx_rc_feedback_label_query
+    ON rc_feedback_label (label_type, source, feedback_time);

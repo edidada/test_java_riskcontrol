@@ -9,10 +9,13 @@ import com.riskcontrol.decision.model.ModelDecision;
 import com.riskcontrol.decision.model.RuleHit;
 import com.riskcontrol.decision.repository.DecisionRepository;
 import com.riskcontrol.decision.service.DecisionOrchestratorService;
+import com.riskcontrol.decision.service.DecisionPostProcessService;
 import com.riskcontrol.decision.service.FeatureService;
 import com.riskcontrol.decision.service.ModelGateway;
 import com.riskcontrol.decision.service.RuleEngine;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -27,18 +30,34 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
     private final FeatureService featureService;
     private final RuleEngine ruleEngine;
     private final ModelGateway modelGateway;
+    private final DecisionPostProcessService decisionPostProcessService;
 
     public DecisionOrchestratorServiceImpl(DecisionRepository decisionRepository,
                                            FeatureService featureService,
                                            RuleEngine ruleEngine,
                                            ModelGateway modelGateway) {
+        this(decisionRepository, featureService, ruleEngine, modelGateway, new DecisionPostProcessService() {
+            @Override
+            public void handleDecision(DecisionCommand command, DecisionOutcome outcome) {
+            }
+        });
+    }
+
+    @Autowired
+    public DecisionOrchestratorServiceImpl(DecisionRepository decisionRepository,
+                                           FeatureService featureService,
+                                           RuleEngine ruleEngine,
+                                           ModelGateway modelGateway,
+                                           DecisionPostProcessService decisionPostProcessService) {
         this.decisionRepository = decisionRepository;
         this.featureService = featureService;
         this.ruleEngine = ruleEngine;
         this.modelGateway = modelGateway;
+        this.decisionPostProcessService = decisionPostProcessService;
     }
 
     @Override
+    @Transactional
     public DecisionOutcome evaluate(DecisionCommand command) {
         validate(command);
 
@@ -60,6 +79,7 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
         outcome.setCostMs((int) (System.currentTimeMillis() - start));
 
         decisionRepository.save(command, featureSnapshot, ruleHits, modelResults, outcome);
+        decisionPostProcessService.handleDecision(command, outcome);
         return outcome;
     }
 
