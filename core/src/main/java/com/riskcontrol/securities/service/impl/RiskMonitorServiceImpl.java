@@ -233,7 +233,7 @@ public class RiskMonitorServiceImpl implements RiskMonitorService {
         if (score >= 80) return RiskLevel.HIGH;
         if (score >= 50) return RiskLevel.MEDIUM;
         if (score >= 20) return RiskLevel.LOW;
-        return RiskLevel.NONE;
+        return RiskLevel.MINIMAL;
     }
 
     private List<String> generateSuggestedActions(int score) {

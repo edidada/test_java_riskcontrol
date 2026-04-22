@@ -1,10 +1,12 @@
 package com.riskcontrol.application.config;
 
 import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 @Data
 @Component
+@ConfigurationProperties(prefix = "spring.datasource")
 public class DataSourceProperties {
 
     private String url;
@@ -39,7 +41,7 @@ public class DataSourceProperties {
 
     private int maxPoolPreparedStatementPerConnectionSize = 20;
 
-    private String filters = "stat,wall,log4j";
+    private String filters = "stat,wall,slf4j";
 
     private String connectionProperties = "druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000";
 }

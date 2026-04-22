@@ -1,25 +1,21 @@
 package com.riskcontrol.application;
 
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Import;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@Configuration
+@SpringBootApplication(scanBasePackages = "com.riskcontrol")
 @EnableAsync
 @EnableScheduling
-@ComponentScan(basePackages = "com.riskcontrol")
-@Import({
-    com.riskcontrol.application.config.DatabaseConfig.class,
-    com.riskcontrol.application.config.WebConfig.class,
-    com.riskcontrol.application.config.CorsConfig.class
-})
 public class RiskControlApplication {
 
+    private static final Logger log = LoggerFactory.getLogger(RiskControlApplication.class);
+
     public static void main(String[] args) {
-        System.out.println("========================================");
-        System.out.println("工业级风控系统启动成功！");
-        System.out.println("========================================");
+        SpringApplication.run(RiskControlApplication.class, args);
+        log.info("Industrial Risk Control System started successfully");
     }
 }

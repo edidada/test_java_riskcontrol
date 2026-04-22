@@ -51,11 +51,7 @@ public class DatabaseConfig {
             throw new RuntimeException("设置数据源过滤器失败", e);
         }
 
-        try {
-            dataSource.init();
-        } catch (SQLException e) {
-            throw new RuntimeException("初始化数据源失败", e);
-        }
+        dataSource.setConnectionProperties(dataSourceProperties.getConnectionProperties());
 
         return dataSource;
     }
