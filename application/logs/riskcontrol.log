@@ -1,0 +1,53 @@
+2026-04-23 01:09:09.234 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 95010 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:09:09.252 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:09:09.254 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:09:11.198 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:09:12.313 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 01:09:13.461 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:09:15.846 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:09:15.847 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:09:15.864 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:09:15.948 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 101 ms
+2026-04-23 01:09:16.037 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 7.888 seconds (JVM running for 11.405)
+2026-04-23 01:09:16.944 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/riskcontrol/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:09:16.949 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/riskcontrol/api/v1/decisions/evaluate, Method: POST, Execute Time: 8 ms
+2026-04-23 01:09:17.219 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 01:09:17.224 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 01:09:40.347 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 97034 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:09:40.355 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:09:40.356 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:09:41.725 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:09:42.631 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 01:09:43.409 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:09:45.140 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:09:45.141 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:09:45.152 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:09:45.212 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 71 ms
+2026-04-23 01:09:45.272 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 5.467 seconds (JVM running for 7.181)
+2026-04-23 01:09:45.831 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:09:46.300 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 470 ms
+2026-04-23 01:09:46.394 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-04-23 01:09:46.409 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 15 ms
+2026-04-23 01:09:46.414 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:09:46.420 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 6 ms
+2026-04-23 01:09:46.495 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 01:09:46.496 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 01:09:58.786 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on ibqodeMBP with PID 98205 (started by ibqo in /Users/ibqo/Develop/git/github/java/test_java_riskcontrol/application)
+2026-04-23 01:09:58.796 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 01:09:58.797 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 01:10:00.181 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 01:10:00.883 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 01:10:01.572 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 01:10:03.313 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 01:10:03.314 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 01:10:03.326 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 01:10:03.387 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 73 ms
+2026-04-23 01:10:03.461 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 5.258 seconds (JVM running for 7.507)
+2026-04-23 01:10:04.086 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:10:04.828 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 743 ms
+2026-04-23 01:10:04.944 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-04-23 01:10:04.967 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 23 ms
+2026-04-23 01:10:04.973 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 01:10:04.980 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 7 ms
+2026-04-23 01:10:05.091 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 01:10:05.096 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
