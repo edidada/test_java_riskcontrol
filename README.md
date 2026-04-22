@@ -98,9 +98,9 @@ test_java_riskcontrol/
 
 ### 1. 环境要求
 
-- JDK 1.8+
+- JDK 17+
 - Maven 3.6+
-- MySQL 8.0+
+- MySQL 5.7+
 - Redis (可选)
 
 ### 2. 数据库初始化
