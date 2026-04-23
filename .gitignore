@@ -41,3 +41,4 @@ build/
 *.iml
 
 server/venv
+.m2repo

@@ -124,3 +124,59 @@
 2026-04-23 01:27:28.067 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
 2026-04-23 01:27:28.076 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
 2026-04-23 01:27:28.077 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed
+2026-04-23 09:53:10.063 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 3704 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-04-23 09:53:10.071 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 09:53:10.073 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 09:53:11.161 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 09:53:11.703 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 09:53:12.627 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 09:53:14.465 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 09:53:14.467 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 09:53:14.480 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 09:53:14.526 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 59 ms
+2026-04-23 09:53:14.576 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 4.922 seconds (JVM running for 6.362)
+2026-04-23 09:53:15.312 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:15.430 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 122 ms
+2026-04-23 09:53:15.495 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:15.836 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 341 ms
+2026-04-23 09:53:15.841 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:15.848 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, Execute Time: 7 ms
+2026-04-23 09:53:15.850 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:15.852 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, Execute Time: 2 ms
+2026-04-23 09:53:15.858 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:15.873 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 15 ms
+2026-04-23 09:53:15.887 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:15.895 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 8 ms
+2026-04-23 09:53:15.897 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:15.900 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 3 ms
+2026-04-23 09:53:15.931 [main] INFO  c.r.a.RiskOpsIntegrationTest - Starting RiskOpsIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 3704 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-04-23 09:53:15.931 [main] DEBUG c.r.a.RiskOpsIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 09:53:15.932 [main] INFO  c.r.a.RiskOpsIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 09:53:16.239 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 09:53:16.358 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-2} inited
+2026-04-23 09:53:16.442 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 09:53:16.959 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-04-23 09:53:16.959 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-04-23 09:53:16.967 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 09:53:16.996 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 37 ms
+2026-04-23 09:53:17.009 [main] INFO  c.r.a.RiskOpsIntegrationTest - Started RiskOpsIntegrationTest in 1.098 seconds (JVM running for 8.794)
+2026-04-23 09:53:17.015 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:17.031 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 16 ms
+2026-04-23 09:53:17.032 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:17.065 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, Execute Time: 33 ms
+2026-04-23 09:53:17.067 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:17.076 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, Execute Time: 9 ms
+2026-04-23 09:53:17.079 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS93d869420fb049bd9c0aa752e84cc22b/assign, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:17.093 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS93d869420fb049bd9c0aa752e84cc22b/assign, Method: POST, Execute Time: 14 ms
+2026-04-23 09:53:17.095 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS93d869420fb049bd9c0aa752e84cc22b/review, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:17.103 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS93d869420fb049bd9c0aa752e84cc22b/review, Method: POST, Execute Time: 8 ms
+2026-04-23 09:53:17.106 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTa79af28647614d68b43b4b59b9a8b8ae, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:17.109 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTa79af28647614d68b43b4b59b9a8b8ae, Method: GET, Execute Time: 2 ms
+2026-04-23 09:53:17.110 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, IP: 127.0.0.1
+2026-04-23 09:53:17.116 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, Execute Time: 6 ms
+2026-04-23 09:53:17.118 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, IP: 127.0.0.1
+2026-04-23 09:53:17.123 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, Execute Time: 5 ms
+2026-04-23 09:53:17.221 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-04-23 09:53:17.224 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 09:53:17.230 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
+2026-04-23 09:53:17.230 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed

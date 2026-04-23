@@ -1,5 +1,8 @@
 package com.riskcontrol.api.controller;
 
+import com.riskcontrol.api.dto.DecisionBatchEvaluateItemResponse;
+import com.riskcontrol.api.dto.DecisionBatchEvaluateRequest;
+import com.riskcontrol.api.dto.DecisionBatchEvaluateResponse;
 import com.riskcontrol.api.dto.DecisionEvaluateRequest;
 import com.riskcontrol.api.dto.DecisionEvaluateResponse;
 import com.riskcontrol.api.dto.DecisionLocationRequest;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -57,6 +61,26 @@ public class DecisionApiController {
         BaseResponse<DecisionEvaluateResponse> response = BaseResponse.success("查询成功", toResponse(outcome.get()));
         response.setRequestId(requestId);
         return response;
+    }
+
+    @PostMapping("/batch-evaluate")
+    public BaseResponse<DecisionBatchEvaluateResponse> batchEvaluate(@RequestBody DecisionBatchEvaluateRequest request) {
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("batch items are required");
+        }
+        if (request.getItems().size() > 100) {
+            throw new IllegalArgumentException("batch size must be less than or equal to 100");
+        }
+
+        DecisionBatchEvaluateResponse response = new DecisionBatchEvaluateResponse();
+        response.setTotalCount(request.getItems().size());
+        List<DecisionEvaluateRequest> items = request.getItems();
+        for (DecisionEvaluateRequest item : items) {
+            DecisionOutcome outcome = decisionOrchestratorService.evaluate(toCommand(item, null, null));
+            response.getResults().add(toBatchItem(outcome));
+            accumulate(response, outcome.getDecision());
+        }
+        return BaseResponse.success("批量决策成功", response);
     }
 
     private DecisionCommand toCommand(DecisionEvaluateRequest request, String requestId, String idempotencyKey) {
@@ -132,5 +156,40 @@ public class DecisionApiController {
         }
 
         return response;
+    }
+
+    private DecisionBatchEvaluateItemResponse toBatchItem(DecisionOutcome outcome) {
+        DecisionBatchEvaluateItemResponse response = new DecisionBatchEvaluateItemResponse();
+        response.setRequestId(outcome.getRequestId());
+        response.setDecisionId(outcome.getDecisionId());
+        response.setDecision(outcome.getDecision());
+        response.setRiskLevel(outcome.getRiskLevel().name());
+        response.setTotalScore(outcome.getTotalScore());
+        response.setActions(outcome.getActions());
+        response.setReasonSummary(outcome.getReasonSummary());
+        response.setCostMs(outcome.getCostMs());
+        return response;
+    }
+
+    private void accumulate(DecisionBatchEvaluateResponse response, String decision) {
+        if ("PASS".equals(decision)) {
+            response.setPassCount(response.getPassCount() + 1);
+            return;
+        }
+        if ("REVIEW".equals(decision)) {
+            response.setReviewCount(response.getReviewCount() + 1);
+            return;
+        }
+        if ("REJECT".equals(decision)) {
+            response.setRejectCount(response.getRejectCount() + 1);
+            return;
+        }
+        if ("FREEZE".equals(decision)) {
+            response.setFreezeCount(response.getFreezeCount() + 1);
+            return;
+        }
+        if ("BLOCK".equals(decision)) {
+            response.setBlockCount(response.getBlockCount() + 1);
+        }
     }
 }

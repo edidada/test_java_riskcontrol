@@ -2,12 +2,14 @@ package com.riskcontrol.application;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.sql.init.schema-locations=classpath:schema_v2.sql"
 })
 @AutoConfigureMockMvc
+@RunWith(SpringRunner.class)
 public class RiskOpsIntegrationTest {
 
     @Autowired
@@ -64,7 +67,7 @@ public class RiskOpsIntegrationTest {
 
         JSONObject decisionJson = JSON.parseObject(decisionResult.getResponse().getContentAsString());
         String requestId = decisionJson.getJSONObject("data").getString("requestId");
-        Assertions.assertNotNull(requestId);
+        Assert.assertNotNull(requestId);
 
         MvcResult alertResult = mockMvc.perform(get("/api/v1/alerts").param("requestId", requestId))
                 .andExpect(status().isOk())
@@ -74,7 +77,7 @@ public class RiskOpsIntegrationTest {
 
         JSONObject alertJson = JSON.parseObject(alertResult.getResponse().getContentAsString());
         String alertId = alertJson.getJSONObject("data").getJSONArray("data").getJSONObject(0).getString("alertId");
-        Assertions.assertNotNull(alertId);
+        Assert.assertNotNull(alertId);
 
         MvcResult caseResult = mockMvc.perform(get("/api/v1/cases").param("requestId", requestId))
                 .andExpect(status().isOk())
@@ -84,7 +87,7 @@ public class RiskOpsIntegrationTest {
 
         JSONObject caseJson = JSON.parseObject(caseResult.getResponse().getContentAsString());
         String caseId = caseJson.getJSONObject("data").getJSONArray("data").getJSONObject(0).getString("caseId");
-        Assertions.assertNotNull(caseId);
+        Assert.assertNotNull(caseId);
 
         String assignPayload = "{"
                 + "\"assignee\":\"reviewer-1\","
