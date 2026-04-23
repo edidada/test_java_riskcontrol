@@ -1,0 +1,54 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.riskcontrol:application >---------------------
+[INFO] Building Application Module 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:2.7.18:run (default-cli) > test-compile @ application >>>
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/common/1.0.0/common-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:common:jar:1.0.0 is missing, no dependency information available
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/core/1.0.0/core-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:core:jar:1.0.0 is missing, no dependency information available
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/rules/1.0.0/rules-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:rules:jar:1.0.0 is missing, no dependency information available
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/api/1.0.0/api-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:api:jar:1.0.0 is missing, no dependency information available
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/payment-app/1.0.0/payment-app-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:payment-app:jar:1.0.0 is missing, no dependency information available
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/aggregation-payment/1.0.0/aggregation-payment-1.0.0.pom
+[WARNING] The POM for com.riskcontrol:aggregation-payment:jar:1.0.0 is missing, no dependency information available
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.33 has been relocated to com.mysql:mysql-connector-j:jar:8.0.33: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/common/1.0.0/common-1.0.0.jar
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/core/1.0.0/core-1.0.0.jar
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/rules/1.0.0/rules-1.0.0.jar
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/api/1.0.0/api-1.0.0.jar
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/payment-app/1.0.0/payment-app-1.0.0.jar
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/com/riskcontrol/aggregation-payment/1.0.0/aggregation-payment-1.0.0.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.487 s
+[INFO] Finished at: 2026-04-23T11:43:33+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project application: Could not resolve dependencies for project com.riskcontrol:application:jar:1.0.0
+[ERROR] dependency: com.riskcontrol:common:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:common:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] dependency: com.riskcontrol:core:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:core:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] dependency: com.riskcontrol:rules:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:rules:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] dependency: com.riskcontrol:api:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:api:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] dependency: com.riskcontrol:payment-app:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:payment-app:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] dependency: com.riskcontrol:aggregation-payment:jar:1.0.0 (compile)
+[ERROR] 	Could not find artifact com.riskcontrol:aggregation-payment:jar:1.0.0 in aliyunmaven (https://maven.aliyun.com/repository/public)
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException

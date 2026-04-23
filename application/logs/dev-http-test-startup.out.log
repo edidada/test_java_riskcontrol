@@ -1,0 +1,82 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Industrial Risk Control System                                     [pom]
+[INFO] Common Module                                                      [jar]
+[INFO] Core Module                                                        [jar]
+[INFO] Rules Module                                                       [jar]
+[INFO] API Module                                                         [jar]
+[INFO] Payment App Module                                                 [jar]
+[INFO] Aggregation Payment Module                                         [jar]
+[INFO] Application Module                                                 [jar]
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-clean-plugin/3.2.0/maven-clean-plugin-3.2.0.pom
+Progress (1): 5.3 kB                    [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-clean-plugin:3.2.0: Plugin org.apache.maven.plugins:maven-clean-plugin:3.2.0 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-clean-plugin:pom:3.2.0 (absent): Could not transfer artifact org.apache.maven.plugins:maven-clean-plugin:pom:3.2.0 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-clean-plugin\3.2.0\maven-clean-plugin-3.2.0.pom.1113859860612662735.tmp.16292322701900726119.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-install-plugin/3.1.2/maven-install-plugin-3.1.2.pom
+Progress (1): 4.8/8.5 kBProgress (1): 8.5 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-install-plugin:3.1.2: Plugin org.apache.maven.plugins:maven-install-plugin:3.1.2 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-install-plugin:pom:3.1.2 (absent): Could not transfer artifact org.apache.maven.plugins:maven-install-plugin:pom:3.1.2 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-install-plugin\3.1.2\maven-install-plugin-3.1.2.pom.2615429710930187418.tmp.2240386200524848818.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-deploy-plugin/3.1.2/maven-deploy-plugin-3.1.2.pom
+Progress (1): 7.3/9.6 kBProgress (1): 9.6 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-deploy-plugin:3.1.2: Plugin org.apache.maven.plugins:maven-deploy-plugin:3.1.2 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-deploy-plugin:pom:3.1.2 (absent): Could not transfer artifact org.apache.maven.plugins:maven-deploy-plugin:pom:3.1.2 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-deploy-plugin\3.1.2\maven-deploy-plugin-3.1.2.pom.18339157616306594024.tmp.9006973661686211122.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-site-plugin/3.12.1/maven-site-plugin-3.12.1.pom
+Progress (1): 0.5/20 kBProgress (1): 17/20 kB Progress (1): 20 kB                      [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-site-plugin:3.12.1: Plugin org.apache.maven.plugins:maven-site-plugin:3.12.1 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-site-plugin:pom:3.12.1 (absent): Could not transfer artifact org.apache.maven.plugins:maven-site-plugin:pom:3.12.1 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-site-plugin\3.12.1\maven-site-plugin-3.12.1.pom.17902687859763587278.tmp.6356180928783550864.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-antrun-plugin/3.1.0/maven-antrun-plugin-3.1.0.pom
+Progress (1): 4.9/9.1 kBProgress (1): 9.1 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-antrun-plugin:3.1.0: Plugin org.apache.maven.plugins:maven-antrun-plugin:3.1.0 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-antrun-plugin:pom:3.1.0 (absent): Could not transfer artifact org.apache.maven.plugins:maven-antrun-plugin:pom:3.1.0 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-antrun-plugin\3.1.0\maven-antrun-plugin-3.1.0.pom.5834252272040099427.tmp.15526445389771033164.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-assembly-plugin/3.7.1/maven-assembly-plugin-3.7.1.pom
+Progress (1): 3.4/15 kBProgress (1): 15 kB                       [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-assembly-plugin:3.7.1: Plugin org.apache.maven.plugins:maven-assembly-plugin:3.7.1 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-assembly-plugin:pom:3.7.1 (absent): Could not transfer artifact org.apache.maven.plugins:maven-assembly-plugin:pom:3.7.1 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-assembly-plugin\3.7.1\maven-assembly-plugin-3.7.1.pom.13283836109996437719.tmp.9986842537991999665.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-dependency-plugin/3.7.0/maven-dependency-plugin-3.7.0.pom
+Progress (1): 3.4/19 kBProgress (1): 19 kB                       [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-dependency-plugin:3.7.0: Plugin org.apache.maven.plugins:maven-dependency-plugin:3.7.0 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-dependency-plugin:pom:3.7.0 (absent): Could not transfer artifact org.apache.maven.plugins:maven-dependency-plugin:pom:3.7.0 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-dependency-plugin\3.7.0\maven-dependency-plugin-3.7.0.pom.17935317169135669019.tmp.14600877322271297154.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-release-plugin/3.0.1/maven-release-plugin-3.0.1.pom
+Progress (1): 1.9/9.8 kBProgress (1): 9.8 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-release-plugin:3.0.1: Plugin org.apache.maven.plugins:maven-release-plugin:3.0.1 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-release-plugin:pom:3.0.1 (absent): Could not transfer artifact org.apache.maven.plugins:maven-release-plugin:pom:3.0.1 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-release-plugin\3.0.1\maven-release-plugin-3.0.1.pom.17990780432113621932.tmp.4033083864532100795.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-jar-plugin/3.3.0/maven-jar-plugin-3.3.0.pom
+Progress (1): 1.9/6.8 kBProgress (1): 6.8 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-jar-plugin:3.3.0: Plugin org.apache.maven.plugins:maven-jar-plugin:3.3.0 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-jar-plugin:pom:3.3.0 (absent): Could not transfer artifact org.apache.maven.plugins:maven-jar-plugin:pom:3.3.0 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-jar-plugin\3.3.0\maven-jar-plugin-3.3.0.pom.12912123872197394435.tmp.15534764235379965001.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-war-plugin/3.4.0/maven-war-plugin-3.4.0.pom
+Progress (1): 1.9/8.4 kBProgress (1): 8.4 kB                        [WARNING] Failed to retrieve plugin descriptor for org.apache.maven.plugins:maven-war-plugin:3.4.0: Plugin org.apache.maven.plugins:maven-war-plugin:3.4.0 or one of its dependencies could not be resolved:
+	The following artifacts could not be resolved: org.apache.maven.plugins:maven-war-plugin:pom:3.4.0 (absent): Could not transfer artifact org.apache.maven.plugins:maven-war-plugin:pom:3.4.0 from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-war-plugin\3.4.0\maven-war-plugin-3.4.0.pom.17937602123359170520.tmp.13383163724335884357.tmp
+
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/apache/maven/plugins/maven-metadata.xml
+Downloading from aliyunmaven: https://maven.aliyun.com/repository/public/org/codehaus/mojo/maven-metadata.xml
+Progress (1): 10 kB                   Progress (1): 7.3/21 kBProgress (1): 15/21 kB Progress (1): 21 kB                      [WARNING] Could not transfer metadata org.apache.maven.plugins/maven-metadata.xml from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-metadata-aliyunmaven.xml.15793323094470534268.tmp.5661868058654072804.tmp
+[WARNING] Could not transfer metadata org.codehaus.mojo/maven-metadata.xml from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\codehaus\mojo\maven-metadata-aliyunmaven.xml.13336097810058146611.tmp.4999585733156510885.tmp
+[WARNING] org.apache.maven.plugins/maven-metadata.xml failed to transfer from https://maven.aliyun.com/repository/public during a previous attempt. This failure was cached in the local repository and resolution will not be reattempted until the update interval of aliyunmaven has elapsed or updates are forced. Original error: Could not transfer metadata org.apache.maven.plugins/maven-metadata.xml from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\apache\maven\plugins\maven-metadata-aliyunmaven.xml.15793323094470534268.tmp.5661868058654072804.tmp
+[WARNING] org.codehaus.mojo/maven-metadata.xml failed to transfer from https://maven.aliyun.com/repository/public during a previous attempt. This failure was cached in the local repository and resolution will not be reattempted until the update interval of aliyunmaven has elapsed or updates are forced. Original error: Could not transfer metadata org.codehaus.mojo/maven-metadata.xml from/to aliyunmaven (https://maven.aliyun.com/repository/public): D:\develops\git\github\java\test_java_riskcontrol\.m2repo\org\codehaus\mojo\maven-metadata-aliyunmaven.xml.13336097810058146611.tmp.4999585733156510885.tmp
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Industrial Risk Control System 1.0.0:
+[INFO] 
+[INFO] Industrial Risk Control System ..................... SKIPPED
+[INFO] Common Module ...................................... SKIPPED
+[INFO] Core Module ........................................ SKIPPED
+[INFO] Rules Module ....................................... SKIPPED
+[INFO] API Module ......................................... SKIPPED
+[INFO] Payment App Module ................................. SKIPPED
+[INFO] Aggregation Payment Module ......................... SKIPPED
+[INFO] Application Module ................................. SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.534 s
+[INFO] Finished at: 2026-04-23T11:26:24+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] No plugin found for prefix 'spring-boot' in the current project and in the plugin groups [org.apache.maven.plugins, org.codehaus.mojo] available from the repositories [local (D:\develops\git\github\java\test_java_riskcontrol\.m2repo), aliyunmaven (https://maven.aliyun.com/repository/public)] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/NoPluginFoundForPrefixException
