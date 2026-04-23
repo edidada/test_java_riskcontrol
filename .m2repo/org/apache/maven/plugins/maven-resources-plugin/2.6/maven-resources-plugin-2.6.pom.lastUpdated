@@ -1,6 +1,0 @@
-#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
-#Thu Apr 23 01:06:37 CST 2026
-http\://maven.aliyun.com/nexus/content/groups/public/.error=Could not transfer artifact org.apache.maven.plugins\:maven-resources-plugin\:pom\:2.6 from/to alimaven (http\://maven.aliyun.com/nexus/content/groups/public/)\: maven.aliyun.com\: nodename nor servname provided, or not known
-@default-alimaven-http\://maven.aliyun.com/nexus/content/groups/public/.lastUpdated=1776877597803
-https\://mirrors.huaweicloud.com/repository/maven/.error=Could not transfer artifact org.apache.maven.plugins\:maven-resources-plugin\:pom\:2.6 from/to huaweicloud (https\://mirrors.huaweicloud.com/repository/maven/)\: mirrors.huaweicloud.com\: nodename nor servname provided, or not known
-@default-huaweicloud-https\://mirrors.huaweicloud.com/repository/maven/.lastUpdated=1776877597797
