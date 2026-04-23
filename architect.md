@@ -18,7 +18,7 @@
 - 数据库表结构设计
 - Java HTTP API 设计
 
----
+
 
 ## 2. 设计原则
 
@@ -51,7 +51,7 @@
 - 横向扩展：无状态 API 节点可扩容
 - 安全合规：鉴权、签名、审计、脱敏、最小权限、监管留痕
 
----
+
 
 ## 3. 当前系统问题总结
 
@@ -68,7 +68,7 @@
 
 **接入 -> 上下文组装 -> 特征计算 -> 规则执行 -> 模型推理 -> 决策编排 -> 动作执行 -> 告警/案件 -> 反馈回流**
 
----
+
 
 ## 4. 目标总体架构
 
@@ -124,7 +124,7 @@ flowchart LR
 - 风控决策链路天然有强事务一致性要求
 - 先统一内聚，后续再按边界拆服务，风险最小
 
----
+
 
 ## 5. 推荐模块重构
 
@@ -255,7 +255,7 @@ flowchart LR
 - 异步动作处理
 - 告警、案件、报表、训练反馈订阅
 
----
+
 
 ## 6. 核心业务域设计
 
@@ -325,7 +325,7 @@ flowchart LR
 - `FREEZE_ACCOUNT`
 - `LIMIT_TRADING`
 
----
+
 
 ## 7. 详细设计
 
@@ -510,8 +510,6 @@ AML 子系统独立管理以下能力：
 - 规则回溯
 - 模型效果评估
 
----
-
 ## 8. 部署设计
 
 ## 8.1 生产部署建议
@@ -526,7 +524,6 @@ AML 子系统独立管理以下能力：
 ## 8.2 配置中心
 
 建议接入：
-
 - Nacos / Apollo / Spring Cloud Config
 
 配置类型：
@@ -556,13 +553,13 @@ AML 子系统独立管理以下能力：
 - 错误日志
 - 审计日志
 
----
+
 
 ## 9. 数据库设计
 
 ## 9.1 设计原则
 
-- 数据库：MySQL 8.0
+- 数据库：MySQL 5.7/8.0
 - 字符集：`utf8mb4`
 - 主键：`BIGINT` 或 `VARCHAR(64)` 雪花 ID
 - 时间字段统一：`create_time`、`update_time`
@@ -593,7 +590,7 @@ AML 子系统独立管理以下能力：
 
 - AML 客户评级、大额交易、可疑交易、AML 报送
 
----
+
 
 ## 10. 核心表结构设计
 
@@ -606,7 +603,7 @@ AML 子系统独立管理以下能力：
 用途：租户主表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) UK | 租户编码 |
 | tenant_name | varchar(128) | 租户名称 |
@@ -621,7 +618,7 @@ AML 子系统独立管理以下能力：
 用途：第三方调用方配置。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | partner_code | varchar(64) UK | 合作方编码 |
@@ -640,7 +637,7 @@ AML 子系统独立管理以下能力：
 用途：在线风控请求主表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) UK | 平台请求号 |
 | tenant_id | varchar(64) IDX | 租户编码 |
@@ -675,7 +672,7 @@ AML 子系统独立管理以下能力：
 用途：最终决策结果表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) UK | 平台请求号 |
 | tenant_id | varchar(64) IDX | 租户编码 |
@@ -698,7 +695,7 @@ AML 子系统独立管理以下能力：
 用途：在线特征快照。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) IDX | 请求号 |
 | feature_version | varchar(32) | 特征版本 |
@@ -712,7 +709,7 @@ AML 子系统独立管理以下能力：
 用途：规则命中明细。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) IDX | 请求号 |
 | rule_code | varchar(64) IDX | 规则编码 |
@@ -729,7 +726,7 @@ AML 子系统独立管理以下能力：
 用途：模型调用结果明细。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) IDX | 请求号 |
 | model_code | varchar(64) IDX | 模型编码 |
@@ -749,7 +746,7 @@ AML 子系统独立管理以下能力：
 用途：策略集主表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | scene_code | varchar(64) IDX | 场景编码 |
@@ -766,7 +763,7 @@ AML 子系统独立管理以下能力：
 用途：规则定义表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | rule_code | varchar(64) UK | 规则编码 |
@@ -784,7 +781,7 @@ AML 子系统独立管理以下能力：
 用途：规则版本表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | rule_code | varchar(64) IDX | 规则编码 |
 | version_no | varchar(32) | 版本号 |
@@ -807,7 +804,7 @@ AML 子系统独立管理以下能力：
 用途：模型注册表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | model_code | varchar(64) UK | 模型编码 |
@@ -826,7 +823,7 @@ AML 子系统独立管理以下能力：
 用途：模型版本表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | model_code | varchar(64) IDX | 模型编码 |
 | version_no | varchar(32) | 版本号 |
@@ -845,7 +842,7 @@ AML 子系统独立管理以下能力：
 用途：黑名单、白名单、灰名单、监管名单统一表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | list_type | varchar(32) IDX | BLACK/WHITE/GREY/SANCTION |
@@ -864,7 +861,7 @@ AML 子系统独立管理以下能力：
 用途：决策后动作执行任务。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) IDX | 请求号 |
 | action_type | varchar(64) IDX | 动作类型 |
@@ -881,7 +878,7 @@ AML 子系统独立管理以下能力：
 用途：告警主表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | alert_id | varchar(64) UK | 告警号 |
 | request_id | varchar(64) IDX | 请求号 |
@@ -902,7 +899,7 @@ AML 子系统独立管理以下能力：
 用途：人工审核案件主表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | case_id | varchar(64) UK | 案件号 |
 | request_id | varchar(64) IDX | 请求号 |
@@ -923,7 +920,7 @@ AML 子系统独立管理以下能力：
 用途：案件流转日志。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | case_id | varchar(64) IDX | 案件号 |
 | action | varchar(64) | 操作 |
@@ -938,7 +935,7 @@ AML 子系统独立管理以下能力：
 用途：反馈回流表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | request_id | varchar(64) IDX | 请求号 |
 | case_id | varchar(64) | 案件号 |
@@ -955,7 +952,7 @@ AML 子系统独立管理以下能力：
 用途：AML 客户风险评级。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | tenant_id | varchar(64) IDX | 租户编码 |
 | customer_id | varchar(64) IDX | 客户 ID |
@@ -974,7 +971,7 @@ AML 子系统独立管理以下能力：
 用途：大额交易识别记录。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | report_id | varchar(64) UK | 报告号 |
 | tenant_id | varchar(64) IDX | 租户编码 |
@@ -995,7 +992,7 @@ AML 子系统独立管理以下能力：
 用途：可疑交易识别记录。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | report_id | varchar(64) UK | 报告号 |
 | tenant_id | varchar(64) IDX | 租户编码 |
@@ -1017,7 +1014,7 @@ AML 子系统独立管理以下能力：
 用途：幂等记录表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | idem_key | varchar(128) UK | 幂等键 |
 | request_id | varchar(64) | 请求号 |
@@ -1031,7 +1028,7 @@ AML 子系统独立管理以下能力：
 用途：事务外发事件表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | event_id | varchar(64) UK | 事件号 |
 | aggregate_type | varchar(64) | 聚合类型 |
@@ -1049,7 +1046,7 @@ AML 子系统独立管理以下能力：
 用途：审计日志表。
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
+||||
 | id | bigint PK | 主键 |
 | trace_id | varchar(64) IDX | Trace ID |
 | request_id | varchar(64) IDX | 请求号 |
@@ -1061,7 +1058,7 @@ AML 子系统独立管理以下能力：
 | after_json | json | 变更后 |
 | create_time | datetime | 创建时间 |
 
----
+
 
 ## 11. Java HTTP API 设计
 
@@ -1107,7 +1104,7 @@ AML 子系统独立管理以下能力：
 }
 ```
 
----
+
 
 ## 12. 对外核心 API
 
@@ -1342,7 +1339,7 @@ AML 子系统独立管理以下能力：
 
 用途：查询可用场景。
 
----
+
 
 ## 13. 建议的实施顺序
 
@@ -1384,7 +1381,7 @@ AML 子系统独立管理以下能力：
 - 指标平台
 - 数据归档与分区
 
----
+
 
 ## 14. 最终结论
 

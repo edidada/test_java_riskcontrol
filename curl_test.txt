@@ -1,0 +1,85 @@
+Base URL
+http://localhost:8097/riskcontrol
+
+Test 1
+URL: GET http://localhost:8097/riskcontrol/api/v1/health
+Request Headers:
+None
+Request Body:
+None
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"健康检查成功","data":{"status":"UP","service":"riskcontrol-application","serverTime":"2026-04-23T11:48:44.300089400+08:00","scenesEndpoint":"/api/v1/meta/scenes"},"timestamp":1776916124301,"success":true,"fail":false}
+
+Test 2
+URL: GET http://localhost:8097/riskcontrol/api/v1/meta/scenes
+Request Headers:
+None
+Request Body:
+None
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"查询成功","data":[{"sceneCode":"PAYMENT_PRE","sceneName":"支付前置风控","description":"支付受理前的实时交易决策","realTime":true,"batchSupported":true},{"sceneCode":"WITHDRAWAL","sceneName":"提现风控","description":"提现申请前的账户和交易风险校验","realTime":true,"batchSupported":true},{"sceneCode":"LOGIN_REGISTER","sceneName":"登录注册风控","description":"登录、注册和设备接入风险识别","realTime":true,"batchSupported":false},{"sceneCode":"SECURITIES_TRADE","sceneName":"证券交易风控","description":"证券交易和账户行为监测","realTime":true,"batchSupported":true},{"sceneCode":"AML_LARGE_TRANSACTION","sceneName":"AML大额交易识别","description":"大额交易识别与报送前筛查","realTime":false,"batchSupported":true},{"sceneCode":"AML_SUSPICIOUS_TRANSACTION","sceneName":"AML可疑交易识别","description":"可疑交易分析与调查流转","realTime":false,"batchSupported":true},{"sceneCode":"MANUAL_REVIEW","sceneName":"人工审核复核","description":"人工复核和反馈标签回流场景","realTime":false,"batchSupported":false}],"timestamp":1776916124301,"success":true,"fail":false}
+
+Test 3
+URL: POST http://localhost:8097/riskcontrol/api/v1/decisions/evaluate
+Request Headers:
+Content-Type: application/json
+X-Request-Id: CURL-REQ-001
+Request Body:
+{"tenantId":"tenant-a","partnerCode":"partner-a","partnerRequestId":"curl-test-001","sceneCode":"PAYMENT_PRE","productCode":"AGG_PAY","eventType":"PAYMENT","subjectType":"USER","subjectId":"user-curl-001","accountId":"acc-curl-001","orderId":"order-curl-001","transactionId":"txn-curl-001","amount":120000.00,"currency":"CNY","ip":"198.51.100.77","deviceId":"","occurTime":"2026-04-23T23:45:00+08:00","ext":{"riskIp":true}}
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"决策成功","data":{"requestId":"CURL-REQ-001","traceId":"TRACE17769161749238cb3046b","decisionId":"DEC0a9eb2b191b9478aa91803a7f4a7dea9","decision":"BLOCK","riskLevel":"CRITICAL","totalScore":100.0,"actions":["CREATE_ALERT","CREATE_CASE","FREEZE_ACCOUNT"],"hitRules":[{"ruleCode":"LARGE_AMOUNT_BLOCK","ruleName":"超大额交易","score":60.0,"actionCode":"BLOCK"},{"ruleCode":"NIGHT_LARGE_REVIEW","ruleName":"夜间大额交易","score":25.0,"actionCode":"REVIEW"},{"ruleCode":"MISSING_DEVICE","ruleName":"缺少设备标识","score":15.0,"actionCode":"REVIEW"},{"ruleCode":"RISK_IP","ruleName":"风险IP命中","score":30.0,"actionCode":"BLOCK"}],"modelResults":[{"modelCode":"INTERNAL_HEURISTIC","modelVersion":"1.0.0","score":99.0,"probability":0.99,"decisionSuggestion":"REJECT"}],"policyVersion":"PAYMENT_PRE-20260423-01","reasonSummary":"Blocking rules triggered","costMs":1},"timestamp":1776916175375,"requestId":"CURL-REQ-001","success":true,"fail":false}
+
+Test 4
+URL: GET http://localhost:8097/riskcontrol/api/v1/decisions/CURL-REQ-001
+Request Headers:
+None
+Request Body:
+None
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"查询成功","data":{"requestId":"CURL-REQ-001","traceId":"TRACE17769161749238cb3046b","decisionId":"DEC0a9eb2b191b9478aa91803a7f4a7dea9","decision":"BLOCK","riskLevel":"CRITICAL","totalScore":100.0,"actions":["CREATE_ALERT","CREATE_CASE","FREEZE_ACCOUNT"],"hitRules":[{"ruleCode":"LARGE_AMOUNT_BLOCK","ruleName":"超大额交易","score":60.0,"actionCode":"BLOCK"},{"ruleCode":"RISK_IP","ruleName":"风险IP命中","score":30.0,"actionCode":"BLOCK"},{"ruleCode":"NIGHT_LARGE_REVIEW","ruleName":"夜间大额交易","score":25.0,"actionCode":"REVIEW"},{"ruleCode":"MISSING_DEVICE","ruleName":"缺少设备标识","score":15.0,"actionCode":"REVIEW"}],"modelResults":[{"modelCode":"INTERNAL_HEURISTIC","modelVersion":"1.0.0","score":99.0,"probability":0.99,"decisionSuggestion":"REJECT"}],"policyVersion":"PAYMENT_PRE-20260423-01","reasonSummary":"Blocking rules triggered","costMs":1},"timestamp":1776916176939,"requestId":"CURL-REQ-001","success":true,"fail":false}
+
+Test 5
+URL: GET http://localhost:8097/riskcontrol/api/v1/alerts?requestId=CURL-REQ-001
+Request Headers:
+None
+Request Body:
+None
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"查询成功","data":{"pageNum":1,"pageSize":20,"total":1,"totalPages":1,"hasPrevious":false,"hasNext":false,"data":[{"alertId":"ALTb4c7498e347f47b08e67edca23948e35","requestId":"CURL-REQ-001","tenantId":"tenant-a","sceneCode":"PAYMENT_PRE","alertType":"RISK_DECISION","alertLevel":"CRITICAL","subjectId":"user-curl-001","finalDecision":"BLOCK","alertStatus":"NEW","title":"PAYMENT_PRE BLOCK CRITICAL alert","content":"Blocking rules triggered","createTime":"2026-04-23T11:49:35","updateTime":"2026-04-23T11:49:35"}]},"timestamp":1776916193543,"success":true,"fail":false}
+
+Test 6
+URL: GET http://localhost:8097/riskcontrol/api/v1/cases?requestId=CURL-REQ-001
+Request Headers:
+None
+Request Body:
+None
+HTTP Status:
+200
+Response Body:
+{"code":200,"message":"查询成功","data":{"pageNum":1,"pageSize":20,"total":1,"totalPages":1,"hasPrevious":false,"hasNext":false,"data":[{"caseId":"CAS1e1c007f8f4542fb8f9fa98ce908f9d2","requestId":"CURL-REQ-001","alertId":"ALTb4c7498e347f47b08e67edca23948e35","tenantId":"tenant-a","caseType":"MANUAL_REVIEW","caseStatus":"NEW","priority":"P1","assignee":null,"slaDeadline":"2026-04-24T00:45:00","reviewResult":null,"reviewComment":null,"createTime":"2026-04-23T11:49:35","updateTime":"2026-04-23T11:49:35","logs":[]}]},"timestamp":1776916193582,"success":true,"fail":false}
+
+Test 7
+URL: POST http://localhost:8097/riskcontrol/api/v1/decisions/evaluate
+Request Headers:
+Content-Type: application/json
+X-Request-Id: CURL-REQ-001
+Request Body:
+Malformed JSON generated during the first PowerShell direct string submission.
+HTTP Status:
+400
+Response Body:
+{"timestamp":"2026-04-23 11:48:44","status":400,"error":"Bad Request","path":"/riskcontrol/api/v1/decisions/evaluate"}
+
+Notes
+1. Test 7 is the first failed attempt caused by malformed JSON in the local shell command, not by business validation.
+2. Tests 3 to 6 are the valid end-to-end curl verification results.

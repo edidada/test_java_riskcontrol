@@ -1587,3 +1587,42 @@ Caused by: com.alibaba.druid.pool.DataSourceDisableException
 2026-04-23 09:28:33.375 [RMI TCP Connection(4)-10.7.74.169] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
 2026-04-23 09:29:00.345 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
 2026-04-23 09:29:00.350 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-04-23 11:47:35.423 [main] INFO  c.r.a.RiskControlApplication - Starting RiskControlApplication using Java 17.0.12 on LAPTOP-wdidada with PID 29420 (D:\develops\git\github\java\test_java_riskcontrol\application\target\riskcontrol-application.jar started by wdidada in D:\develops\git\github\java\test_java_riskcontrol)
+2026-04-23 11:47:35.435 [main] DEBUG c.r.a.RiskControlApplication - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-04-23 11:47:35.438 [main] INFO  c.r.a.RiskControlApplication - No active profile set, falling back to 1 default profile: "default"
+2026-04-23 11:47:36.234 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-04-23 11:47:36.778 [main] INFO  o.s.b.w.e.t.TomcatWebServer - Tomcat initialized with port(s): 8097 (http)
+2026-04-23 11:47:36.787 [main] INFO  o.a.c.h.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8097"]
+2026-04-23 11:47:36.791 [main] INFO  o.a.c.c.StandardService - Starting service [Tomcat]
+2026-04-23 11:47:36.791 [main] INFO  o.a.c.c.StandardEngine - Starting Servlet engine: [Apache Tomcat/9.0.83]
+2026-04-23 11:47:36.874 [main] INFO  o.a.c.c.C.[.[.[/riskcontrol] - Initializing Spring embedded WebApplicationContext
+2026-04-23 11:47:36.874 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1385 ms
+2026-04-23 11:47:37.696 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-04-23 11:47:38.379 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-04-23 11:47:38.412 [main] INFO  o.a.c.h.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8097"]
+2026-04-23 11:47:38.474 [main] INFO  o.s.b.w.e.t.TomcatWebServer - Tomcat started on port(s): 8097 (http) with context path '/riskcontrol'
+2026-04-23 11:47:38.496 [main] INFO  c.r.a.RiskControlApplication - Started RiskControlApplication in 3.488 seconds (JVM running for 4.166)
+2026-04-23 11:47:38.511 [main] INFO  c.r.a.RiskControlApplication - Industrial Risk Control System started successfully
+2026-04-23 11:48:44.214 [http-nio-8097-exec-1] INFO  o.a.c.c.C.[.[.[/riskcontrol] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-04-23 11:48:44.214 [http-nio-8097-exec-1] INFO  o.s.w.s.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-04-23 11:48:44.217 [http-nio-8097-exec-1] INFO  o.s.w.s.DispatcherServlet - Completed initialization in 2 ms
+2026-04-23 11:48:44.271 [http-nio-8097-exec-4] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/CURL-REQ-001, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:48:44.271 [http-nio-8097-exec-2] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/health, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:48:44.271 [http-nio-8097-exec-1] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/meta/scenes, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:48:44.271 [http-nio-8097-exec-3] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/evaluate, Method: POST, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:48:44.531 [http-nio-8097-exec-1] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/meta/scenes, Method: GET, Execute Time: 266 ms
+2026-04-23 11:48:44.534 [http-nio-8097-exec-2] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/health, Method: GET, Execute Time: 269 ms
+2026-04-23 11:48:44.552 [http-nio-8097-exec-3] WARN  o.s.w.s.m.s.DefaultHandlerExceptionResolver - Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Unexpected character ('t' (code 116)): was expecting double-quote to start field name; nested exception is com.fasterxml.jackson.core.JsonParseException: Unexpected character ('t' (code 116)): was expecting double-quote to start field name<EOL> at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 3]]
+2026-04-23 11:48:44.553 [http-nio-8097-exec-3] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/evaluate, Method: POST, Execute Time: 288 ms
+2026-04-23 11:48:44.571 [http-nio-8097-exec-3] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/error, Method: POST, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:48:44.592 [http-nio-8097-exec-3] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/error, Method: POST, Execute Time: 21 ms
+2026-04-23 11:48:44.614 [http-nio-8097-exec-4] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-04-23 11:48:45.523 [http-nio-8097-exec-4] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/CURL-REQ-001, Method: GET, Execute Time: 1258 ms
+2026-04-23 11:49:34.908 [http-nio-8097-exec-6] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/evaluate, Method: POST, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:49:35.386 [http-nio-8097-exec-6] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/evaluate, Method: POST, Execute Time: 478 ms
+2026-04-23 11:49:36.913 [http-nio-8097-exec-8] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/CURL-REQ-001, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:49:36.941 [http-nio-8097-exec-8] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/decisions/CURL-REQ-001, Method: GET, Execute Time: 28 ms
+2026-04-23 11:49:53.521 [http-nio-8097-exec-10] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/alerts, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:49:53.548 [http-nio-8097-exec-10] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/alerts, Method: GET, Execute Time: 27 ms
+2026-04-23 11:49:53.574 [http-nio-8097-exec-1] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/cases, Method: GET, IP: 0:0:0:0:0:0:0:1
+2026-04-23 11:49:53.586 [http-nio-8097-exec-1] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost:8097/riskcontrol/api/v1/cases, Method: GET, Execute Time: 13 ms
