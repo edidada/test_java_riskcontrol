@@ -2732,3 +2732,123 @@ Caused by: java.lang.NoSuchMethodException: com.riskcontrol.decision.service.imp
 2026-08-01 10:00:24.181 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
 2026-08-01 10:00:24.191 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
 2026-08-01 10:00:24.191 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed
+2026-08-01 10:08:15.984 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 17936 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-08-01 10:08:15.996 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-08-01 10:08:15.997 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-08-01 10:08:17.053 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-08-01 10:08:17.655 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-08-01 10:08:19.398 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-08-01 10:08:22.224 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-08-01 10:08:22.224 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-08-01 10:08:22.241 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-08-01 10:08:22.303 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 77 ms
+2026-08-01 10:08:22.401 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 6.81 seconds (JVM running for 8.018)
+2026-08-01 10:08:23.753 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:23.912 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 164 ms
+2026-08-01 10:08:24.013 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:24.463 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 450 ms
+2026-08-01 10:08:24.475 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:24.483 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, Execute Time: 8 ms
+2026-08-01 10:08:24.486 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:24.488 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, Execute Time: 2 ms
+2026-08-01 10:08:24.499 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:24.550 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 51 ms
+2026-08-01 10:08:24.556 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:24.571 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 15 ms
+2026-08-01 10:08:24.577 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:24.587 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 10 ms
+2026-08-01 10:08:24.613 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:24.628 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 15 ms
+2026-08-01 10:08:24.634 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:24.637 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 3 ms
+2026-08-01 10:08:24.675 [main] INFO  c.r.a.RiskOpsIntegrationTest - Starting RiskOpsIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 17936 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-08-01 10:08:24.677 [main] DEBUG c.r.a.RiskOpsIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-08-01 10:08:24.677 [main] INFO  c.r.a.RiskOpsIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-08-01 10:08:25.083 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-08-01 10:08:25.246 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-2} inited
+2026-08-01 10:08:25.377 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-08-01 10:08:26.108 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-08-01 10:08:26.108 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-08-01 10:08:26.118 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-08-01 10:08:26.171 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 63 ms
+2026-08-01 10:08:26.189 [main] INFO  c.r.a.RiskOpsIntegrationTest - Started RiskOpsIntegrationTest in 1.54 seconds (JVM running for 11.805)
+2026-08-01 10:08:26.196 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:26.223 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 27 ms
+2026-08-01 10:08:26.225 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:26.285 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, Execute Time: 60 ms
+2026-08-01 10:08:26.286 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:26.307 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, Execute Time: 21 ms
+2026-08-01 10:08:26.309 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASe7c58ac765de4e0c9f11e6f988b48969/assign, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:26.332 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASe7c58ac765de4e0c9f11e6f988b48969/assign, Method: POST, Execute Time: 24 ms
+2026-08-01 10:08:26.334 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASe7c58ac765de4e0c9f11e6f988b48969/review, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:26.346 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CASe7c58ac765de4e0c9f11e6f988b48969/review, Method: POST, Execute Time: 12 ms
+2026-08-01 10:08:26.349 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTad7d0bb4b9984248a33416ff102cc340, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:26.354 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTad7d0bb4b9984248a33416ff102cc340, Method: GET, Execute Time: 5 ms
+2026-08-01 10:08:26.357 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, IP: 127.0.0.1
+2026-08-01 10:08:26.373 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, Execute Time: 16 ms
+2026-08-01 10:08:26.374 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, IP: 127.0.0.1
+2026-08-01 10:08:26.380 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, Execute Time: 6 ms
+2026-08-01 10:08:26.606 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-08-01 10:08:26.606 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-08-01 10:08:26.616 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
+2026-08-01 10:08:26.616 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed
+2026-08-01 10:12:56.582 [main] INFO  c.r.a.DecisionApiIntegrationTest - Starting DecisionApiIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 34424 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-08-01 10:12:56.597 [main] DEBUG c.r.a.DecisionApiIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-08-01 10:12:56.599 [main] INFO  c.r.a.DecisionApiIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-08-01 10:12:57.972 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-08-01 10:12:58.646 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-1} inited
+2026-08-01 10:13:00.312 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-08-01 10:13:02.707 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-08-01 10:13:02.715 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-08-01 10:13:02.726 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-08-01 10:13:02.783 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 68 ms
+2026-08-01 10:13:02.860 [main] INFO  c.r.a.DecisionApiIntegrationTest - Started DecisionApiIntegrationTest in 6.7 seconds (JVM running for 8.059)
+2026-08-01 10:13:03.878 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.007 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 131 ms
+2026-08-01 10:13:04.062 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.390 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/batch-evaluate, Method: POST, Execute Time: 328 ms
+2026-08-01 10:13:04.398 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:04.406 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/health, Method: GET, Execute Time: 8 ms
+2026-08-01 10:13:04.409 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:04.412 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/meta/scenes, Method: GET, Execute Time: 2 ms
+2026-08-01 10:13:04.424 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.446 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 22 ms
+2026-08-01 10:13:04.450 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.463 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 13 ms
+2026-08-01 10:13:04.466 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.478 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 12 ms
+2026-08-01 10:13:04.497 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:04.507 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/REQ-HEADER-001, Method: GET, Execute Time: 10 ms
+2026-08-01 10:13:04.507 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:04.514 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 7 ms
+2026-08-01 10:13:04.548 [main] INFO  c.r.a.RiskOpsIntegrationTest - Starting RiskOpsIntegrationTest using Java 17.0.12 on LAPTOP-wdidada with PID 34424 (started by wdidada in D:\develops\git\github\java\test_java_riskcontrol\application)
+2026-08-01 10:13:04.548 [main] DEBUG c.r.a.RiskOpsIntegrationTest - Running with Spring Boot v2.7.18, Spring v5.3.31
+2026-08-01 10:13:04.548 [main] INFO  c.r.a.RiskOpsIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-08-01 10:13:04.784 [main] WARN  o.m.s.m.ClassPathMapperScanner - No MyBatis mapper was found in '[com.riskcontrol.*.mapper]' package. Please check your configuration.
+2026-08-01 10:13:04.896 [main] INFO  c.a.d.p.DruidDataSource - {dataSource-2} inited
+2026-08-01 10:13:05.016 [main] WARN  o.m.s.SqlSessionFactoryBean - Property 'mapperLocations' was specified but matching resources are not found.
+2026-08-01 10:13:05.560 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-08-01 10:13:05.560 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-08-01 10:13:05.568 [main] INFO  o.s.b.a.e.w.EndpointLinksResolver - Exposing 3 endpoint(s) beneath base path '/actuator'
+2026-08-01 10:13:05.609 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 49 ms
+2026-08-01 10:13:05.621 [main] INFO  c.r.a.RiskOpsIntegrationTest - Started RiskOpsIntegrationTest in 1.087 seconds (JVM running for 10.817)
+2026-08-01 10:13:05.626 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:05.640 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/decisions/evaluate, Method: POST, Execute Time: 14 ms
+2026-08-01 10:13:05.648 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:05.687 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts, Method: GET, Execute Time: 39 ms
+2026-08-01 10:13:05.689 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:05.702 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases, Method: GET, Execute Time: 13 ms
+2026-08-01 10:13:05.702 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS425587290adc42f4bc13fcea831bd016/assign, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:05.723 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS425587290adc42f4bc13fcea831bd016/assign, Method: POST, Execute Time: 21 ms
+2026-08-01 10:13:05.724 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS425587290adc42f4bc13fcea831bd016/review, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:05.733 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/cases/CAS425587290adc42f4bc13fcea831bd016/review, Method: POST, Execute Time: 9 ms
+2026-08-01 10:13:05.736 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTfa7dffc4c1c84875bad17104c29edff9, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:05.738 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/alerts/ALTfa7dffc4c1c84875bad17104c29edff9, Method: GET, Execute Time: 2 ms
+2026-08-01 10:13:05.740 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, IP: 127.0.0.1
+2026-08-01 10:13:05.753 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: POST, Execute Time: 13 ms
+2026-08-01 10:13:05.753 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, IP: 127.0.0.1
+2026-08-01 10:13:05.758 [main] INFO  c.r.a.c.RequestInterceptor - Request URL: http://localhost/api/v1/feedback, Method: GET, Execute Time: 5 ms
+2026-08-01 10:13:05.934 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closing ...
+2026-08-01 10:13:05.936 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-1} closed
+2026-08-01 10:13:05.943 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closing ...
+2026-08-01 10:13:05.943 [SpringApplicationShutdownHook] INFO  c.a.d.p.DruidDataSource - {dataSource-2} closed

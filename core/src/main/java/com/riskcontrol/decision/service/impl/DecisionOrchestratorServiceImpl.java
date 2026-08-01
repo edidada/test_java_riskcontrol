@@ -9,6 +9,7 @@ import com.riskcontrol.decision.model.ModelDecision;
 import com.riskcontrol.decision.model.RuleHit;
 import com.riskcontrol.decision.repository.DecisionRepository;
 import com.riskcontrol.decision.service.DecisionOrchestratorService;
+import com.riskcontrol.decision.service.DecisionAuditService;
 import com.riskcontrol.decision.service.DecisionPostProcessService;
 import com.riskcontrol.decision.service.FeatureService;
 import com.riskcontrol.decision.service.ModelGateway;
@@ -31,6 +32,7 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
     private final RuleEngine ruleEngine;
     private final ModelGateway modelGateway;
     private final DecisionPostProcessService decisionPostProcessService;
+    private final DecisionAuditService decisionAuditService;
 
     public DecisionOrchestratorServiceImpl(DecisionRepository decisionRepository,
                                            FeatureService featureService,
@@ -40,6 +42,10 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
             @Override
             public void handleDecision(DecisionCommand command, DecisionOutcome outcome) {
             }
+        }, new DecisionAuditService() {
+            @Override
+            public void recordDecisionCreated(DecisionCommand command, DecisionOutcome outcome) {
+            }
         });
     }
 
@@ -48,12 +54,14 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
                                            FeatureService featureService,
                                            RuleEngine ruleEngine,
                                            ModelGateway modelGateway,
-                                           DecisionPostProcessService decisionPostProcessService) {
+                                           DecisionPostProcessService decisionPostProcessService,
+                                           DecisionAuditService decisionAuditService) {
         this.decisionRepository = decisionRepository;
         this.featureService = featureService;
         this.ruleEngine = ruleEngine;
         this.modelGateway = modelGateway;
         this.decisionPostProcessService = decisionPostProcessService;
+        this.decisionAuditService = decisionAuditService;
     }
 
     @Override
@@ -79,6 +87,7 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
         outcome.setCostMs((int) (System.currentTimeMillis() - start));
 
         decisionRepository.save(command, featureSnapshot, ruleHits, modelResults, outcome);
+        decisionAuditService.recordDecisionCreated(command, outcome);
         decisionPostProcessService.handleDecision(command, outcome);
         return outcome;
     }

@@ -211,3 +211,60 @@ CREATE INDEX IF NOT EXISTS idx_rc_feedback_label_case_id
 
 CREATE INDEX IF NOT EXISTS idx_rc_feedback_label_query
     ON rc_feedback_label (label_type, source, feedback_time);
+
+CREATE TABLE IF NOT EXISTS rc_outbox_event (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    event_id VARCHAR(64) NOT NULL,
+    aggregate_type VARCHAR(64) NOT NULL,
+    aggregate_id VARCHAR(64) NOT NULL,
+    event_type VARCHAR(64) NOT NULL,
+    payload TEXT NOT NULL,
+    publish_status VARCHAR(32) NOT NULL,
+    retry_count INT NOT NULL DEFAULT 0,
+    next_retry_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_rc_outbox_event_id UNIQUE (event_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_rc_outbox_event_status
+    ON rc_outbox_event (publish_status, next_retry_time, create_time);
+
+CREATE TABLE IF NOT EXISTS rc_audit_log (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    trace_id VARCHAR(64),
+    request_id VARCHAR(64),
+    operator_type VARCHAR(32) NOT NULL,
+    operator_id VARCHAR(64) NOT NULL,
+    biz_type VARCHAR(64) NOT NULL,
+    action VARCHAR(64) NOT NULL,
+    before_json TEXT,
+    after_json TEXT,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_rc_audit_log_request_id
+    ON rc_audit_log (request_id, create_time);
+
+CREATE TABLE IF NOT EXISTS rc_partner_app (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tenant_id VARCHAR(64) NOT NULL,
+    partner_code VARCHAR(64) NOT NULL,
+    app_id VARCHAR(64) NOT NULL,
+    app_secret VARCHAR(256) NOT NULL,
+    sign_type VARCHAR(32) NOT NULL,
+    ip_whitelist TEXT,
+    status TINYINT NOT NULL DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_rc_partner_app_id UNIQUE (app_id)
+);
+
+CREATE TABLE IF NOT EXISTS rc_api_nonce (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    app_id VARCHAR(64) NOT NULL,
+    nonce VARCHAR(128) NOT NULL,
+    expire_time DATETIME NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_rc_api_nonce UNIQUE (app_id, nonce)
+);
