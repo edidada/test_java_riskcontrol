@@ -67,6 +67,22 @@ CREATE TABLE IF NOT EXISTS rc_feature_snapshot (
 CREATE INDEX IF NOT EXISTS idx_rc_feature_snapshot_request_id
     ON rc_feature_snapshot (request_id);
 
+CREATE TABLE IF NOT EXISTS rc_list_entry (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tenant_id VARCHAR(64) NOT NULL,
+    list_type VARCHAR(32) NOT NULL,
+    subject_type VARCHAR(32) NOT NULL,
+    subject_value VARCHAR(128) NOT NULL,
+    source VARCHAR(64),
+    start_time DATETIME,
+    end_time DATETIME,
+    status TINYINT NOT NULL DEFAULT 1,
+    reason VARCHAR(512),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_rc_list_entry UNIQUE (tenant_id, list_type, subject_type, subject_value)
+);
+
 CREATE TABLE IF NOT EXISTS rc_rule_hit_detail (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     request_id VARCHAR(64) NOT NULL,

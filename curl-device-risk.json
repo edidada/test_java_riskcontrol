@@ -1,0 +1,32 @@
+{
+  "tenantId": "tenant-a",
+  "partnerCode": "partner-a",
+  "partnerRequestId": "curl-device-risk-20260801-001",
+  "sceneCode": "PAYMENT_PRE",
+  "productCode": "AGG_PAY",
+  "eventType": "PAYMENT",
+  "subjectType": "USER",
+  "subjectId": "user-device-risk-001",
+  "accountId": "acc-device-risk-001",
+  "orderId": "order-device-risk-001",
+  "transactionId": "txn-device-risk-001",
+  "amount": 100.00,
+  "currency": "CNY",
+  "ip": "10.10.10.10",
+  "deviceId": "device-risk-001",
+  "occurTime": "2026-08-01T10:00:00+08:00",
+  "ext": {
+    "deviceProfile": {
+      "sdkVersion": "1.0.0",
+      "deviceType": "ANDROID",
+      "rooted": true,
+      "emulator": true,
+      "integrityScore": 40
+    },
+    "behavior": {
+      "failedAttempts": 4,
+      "clickIntervalMs": 80,
+      "copyPasteCount": 3
+    }
+  }
+}

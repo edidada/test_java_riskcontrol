@@ -83,3 +83,14 @@ Response Body:
 Notes
 1. Test 7 is the first failed attempt caused by malformed JSON in the local shell command, not by business validation.
 2. Tests 3 to 6 are the valid end-to-end curl verification results.
+## 2026-08-01 Device risk verification
+
+Request:
+
+```powershell
+C:\ProgramData\chocolatey\bin\curl.exe -sS --max-time 15 -X POST http://localhost:8097/riskcontrol/api/v1/decisions/evaluate -H "Content-Type: application/json" -H "X-Request-Id: CURL-DEVICE-RISK-001" --data-binary "@curl-device-risk.json"
+```
+
+Input file: `curl-device-risk.json`
+
+Response summary: HTTP 200, `decision=BLOCK`, `riskLevel=HIGH`, `hitRules[0].ruleCode=DEVICE_CRITICAL_RISK`, `actions=[CREATE_ALERT, CREATE_CASE, FREEZE_ACCOUNT]`.

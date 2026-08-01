@@ -1,8 +1,11 @@
 package com.riskcontrol.decision.service.impl;
 
 import com.riskcontrol.decision.model.DecisionCommand;
+import com.riskcontrol.decision.model.DeviceRiskAssessment;
 import com.riskcontrol.decision.model.FeatureSnapshot;
+import com.riskcontrol.decision.service.DeviceRiskService;
 import com.riskcontrol.decision.service.FeatureService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -10,6 +13,17 @@ import java.time.OffsetDateTime;
 
 @Service
 public class HeuristicFeatureService implements FeatureService {
+
+    private final DeviceRiskService deviceRiskService;
+
+    public HeuristicFeatureService() {
+        this(new DeviceRiskServiceImpl("LOCAL", ""));
+    }
+
+    @Autowired
+    public HeuristicFeatureService(DeviceRiskService deviceRiskService) {
+        this.deviceRiskService = deviceRiskService;
+    }
 
     @Override
     public FeatureSnapshot buildSnapshot(DecisionCommand command) {
@@ -21,6 +35,7 @@ public class HeuristicFeatureService implements FeatureService {
         boolean isNight = occurTime.getHour() < 6 || occurTime.getHour() >= 22;
         boolean hasDevice = command.getDeviceId() != null && !command.getDeviceId().trim().isEmpty();
         boolean riskyIp = isRiskyIp(command.getIp(), command.getExt());
+        DeviceRiskAssessment deviceRisk = deviceRiskService.assess(command);
 
         snapshot.getFeatures().put("amount", amount);
         snapshot.getFeatures().put("isNight", isNight);
@@ -28,6 +43,11 @@ public class HeuristicFeatureService implements FeatureService {
         snapshot.getFeatures().put("riskyIp", riskyIp);
         snapshot.getFeatures().put("amountBucket", classifyAmount(amount));
         snapshot.getFeatures().put("sceneCode", command.getSceneCode());
+        snapshot.getFeatures().put("deviceRiskScore", deviceRisk.getRiskScore());
+        snapshot.getFeatures().put("deviceTrustScore", deviceRisk.getTrustScore());
+        snapshot.getFeatures().put("deviceRiskProvider", deviceRisk.getProvider());
+        snapshot.getFeatures().put("deviceRiskStatus", deviceRisk.getStatus());
+        snapshot.getFeatures().put("deviceProfile", deviceRisk.getProfile());
 
         return snapshot;
     }

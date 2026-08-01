@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -34,6 +35,64 @@ public class DecisionApiIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Test
+    public void should_block_when_device_and_behavior_risk_is_critical() throws Exception {
+        String payload = "{"
+                + "\"tenantId\":\"tenant-a\","
+                + "\"partnerCode\":\"partner-a\","
+                + "\"partnerRequestId\":\"req-device-risk-1001\","
+                + "\"sceneCode\":\"PAYMENT_PRE\","
+                + "\"subjectType\":\"USER\","
+                + "\"subjectId\":\"user-device-risk-001\","
+                + "\"amount\":100.00,"
+                + "\"currency\":\"CNY\","
+                + "\"ip\":\"10.0.0.1\","
+                + "\"deviceId\":\"device-risk-001\","
+                + "\"occurTime\":\"2026-04-23T10:00:00+08:00\","
+                + "\"ext\":{\"deviceProfile\":{\"rooted\":true,\"emulator\":true,\"integrityScore\":40},"
+                + "\"behavior\":{\"failedAttempts\":4,\"clickIntervalMs\":80,\"copyPasteCount\":3}}"
+                + "}";
+
+        mockMvc.perform(post("/api/v1/decisions/evaluate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.decision").value("BLOCK"))
+                .andExpect(jsonPath("$.data.hitRules[0].ruleCode").value("DEVICE_CRITICAL_RISK"));
+    }
+
+    @Test
+    public void should_block_when_subject_hits_active_database_blacklist() throws Exception {
+        jdbcTemplate.update("delete from rc_list_entry where tenant_id = ? and list_type = ? and subject_type = ? and subject_value = ?",
+                "tenant-a", "BLACK", "USER", "user-list-black-001");
+        jdbcTemplate.update("insert into rc_list_entry (tenant_id, list_type, subject_type, subject_value, source, status, reason) values (?, ?, ?, ?, ?, ?, ?)",
+                "tenant-a", "BLACK", "USER", "user-list-black-001", "TEST", 1, "confirmed fraud test subject");
+
+        String payload = "{"
+                + "\"tenantId\":\"tenant-a\","
+                + "\"partnerCode\":\"partner-a\","
+                + "\"partnerRequestId\":\"req-list-black-1001\","
+                + "\"sceneCode\":\"PAYMENT_PRE\","
+                + "\"subjectType\":\"USER\","
+                + "\"subjectId\":\"user-list-black-001\","
+                + "\"amount\":100.00,"
+                + "\"currency\":\"CNY\","
+                + "\"ip\":\"10.0.0.1\","
+                + "\"deviceId\":\"device-safe-001\","
+                + "\"occurTime\":\"2026-04-23T10:00:00+08:00\""
+                + "}";
+
+        mockMvc.perform(post("/api/v1/decisions/evaluate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.decision").value("BLOCK"))
+                .andExpect(jsonPath("$.data.hitRules[0].ruleCode").value("BLACKLIST_HIT"));
+    }
 
     @Test
     public void should_evaluate_and_query_decision() throws Exception {
