@@ -1,0 +1,66 @@
+# 风险控制系统 - Deployment（已加固：非 root / 只读根文件系统 / 降权）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: riskcontrol
+  namespace: riskcontrol
+  labels: {app: riskcontrol, tier: app}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: riskcontrol}}
+  template:
+    metadata: {labels: {app: riskcontrol}}
+    spec:
+      imagePullSecrets: [{name: galaxy-registry}]
+      nodeName: k3s-worker4
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: riskcontrol
+        image: 'registry.galaxy.local:30500/riskcontrol/riskcontrol-app:git-20261101b'
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8097, name: http}]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        env:
+        - {name: SERVER_PORT, value: '8097'}
+        - {name: SERVER_SERVLET_CONTEXT_PATH, value: '/riskcontrol'}
+        - {name: LOGGING_FILE_NAME, value: '/var/log/riskcontrol/riskcontrol.log'}
+        - {name: SPRING_DATASOURCE_URL, value: 'jdbc:mysql://mysql.middleware.svc.cluster.local:3306/riskcontrol?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai'}
+        - {name: SPRING_DATASOURCE_USERNAME, value: 'root'}
+        - {name: SPRING_DATASOURCE_PASSWORD, valueFrom: {secretKeyRef: {name: riskcontrol-db, key: mysql-password}}}
+        - {name: SPRING_REDIS_HOST, value: 'redis.middleware.svc.cluster.local'}
+        - {name: SPRING_REDIS_PORT, value: '6379'}
+        - {name: SPRING_REDIS_PASSWORD, valueFrom: {secretKeyRef: {name: riskcontrol-redis, key: redis-password}}}
+        - {name: ROCKETMQ_NAMESERVER, value: 'rocketmq-namesrv.middleware.svc.cluster.local:9876'}
+        - {name: ROCKETMQ_PRODUCER_GROUP, value: 'riskcontrol-producer-group'}
+        - {name: JAVA_OPTS, value: '-XX:+UseContainerSupport -XX:MaxRAMPercentage=75 -Xms256m -Xmx768m -DLOG_PATH=/var/log/riskcontrol -Drocketmq.client.logRoot=/var/log/riskcontrol'}
+        resources:
+          requests: {cpu: 200m, memory: 512Mi}
+          limits: {memory: 1.5Gi}
+        startupProbe:
+          httpGet: {path: /riskcontrol/actuator/health, port: 8097}
+          periodSeconds: 5
+          failureThreshold: 40
+        readinessProbe:
+          httpGet: {path: /riskcontrol/actuator/health, port: 8097}
+          periodSeconds: 10
+          timeoutSeconds: 3
+        livenessProbe:
+          httpGet: {path: /riskcontrol/actuator/health, port: 8097}
+          periodSeconds: 20
+          timeoutSeconds: 3
+        volumeMounts:
+        - {name: logs, mountPath: /var/log/riskcontrol}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}

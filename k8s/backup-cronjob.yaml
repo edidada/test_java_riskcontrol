@@ -1,0 +1,47 @@
+# 风控数据库每日备份 CronJob（note 5：定期备份风控数据）
+# 备份目标：middleware/mysql 里的 riskcontrol 库
+# 备份存放：riskcontrol-backup PVC（7 天滚动保留）
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: riskcontrol-db-backup
+  namespace: riskcontrol
+spec:
+  schedule: '0 3 * * *'
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          imagePullSecrets: [{name: galaxy-registry}]
+          nodeSelector:
+            kubernetes.io/hostname: k3s-worker1
+          containers:
+          - name: backup
+            image: 'mysql:8.0'
+            imagePullPolicy: IfNotPresent
+            env:
+            - {name: MYSQL_PWD, valueFrom: {secretKeyRef: {name: riskcontrol-db, key: mysql-password}}}
+            - {name: MYSQL_HOST, value: 'mysql.middleware.svc.cluster.local'}
+            command: [/bin/sh, -c]
+            args:
+            - |
+              set -e
+              TS=$(date +%F_%H%M%S)
+              FILE=/backup/riskcontrol-${TS}.sql.gz
+              echo 'dumping riskcontrol @' ${MYSQL_HOST} '->' ${FILE}
+              mysqldump -h ${MYSQL_HOST} -u root -p${MYSQL_PWD} --single-transaction --routines --triggers --default-character-set=utf8mb4 riskcontrol |
+              gzip > ${FILE}
+              echo 'dump size:' $(du -h ${FILE} | cut -f1)
+              echo 'pruning backups older than 7 days'
+              find /backup -name '*.sql.gz' -mtime +7 -delete
+              echo 'current backups:'; ls -lh /backup
+            volumeMounts:
+            - {name: backup, mountPath: /backup}
+          volumes:
+          - name: backup
+            persistentVolumeClaim:
+              claimName: riskcontrol-backup

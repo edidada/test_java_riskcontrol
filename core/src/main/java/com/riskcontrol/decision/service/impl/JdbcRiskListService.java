@@ -3,6 +3,7 @@ package com.riskcontrol.decision.service.impl;
 import com.riskcontrol.decision.model.DecisionCommand;
 import com.riskcontrol.decision.model.RiskListMatch;
 import com.riskcontrol.decision.service.RiskListService;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +28,11 @@ public class JdbcRiskListService implements RiskListService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Note 2: cache high-frequency blacklist lookups (TTL configured in RedisCacheConfig).
+    // Key combines the subject dimensions so identical decision inputs hit the cache.
     @Override
+    @Cacheable(cacheNames = "risklist:blacklist",
+            key = "#command.tenantId + ':' + #command.subjectId + ':' + #command.accountId + ':' + #command.deviceId + ':' + #command.ip")
     public List<RiskListMatch> findActiveBlacklistMatches(DecisionCommand command) {
         return jdbcTemplate.query(ACTIVE_BLACKLIST_SQL,
                 (rs, rowNum) -> {

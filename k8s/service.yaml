@@ -1,0 +1,14 @@
+# 风险控制系统 - Service（NodePort，便于从 Win11 直接访问）
+# 访问地址：http://192.168.31.77:30097/riskcontrol/...
+apiVersion: v1
+kind: Service
+metadata:
+  name: riskcontrol
+  namespace: riskcontrol
+spec:
+  type: NodePort
+  selector: {app: riskcontrol}
+  ports:
+  - port: 8097
+    targetPort: 8097
+    nodePort: 30097

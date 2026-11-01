@@ -14,6 +14,8 @@ import com.riskcontrol.decision.service.DecisionPostProcessService;
 import com.riskcontrol.decision.service.FeatureService;
 import com.riskcontrol.decision.service.ModelGateway;
 import com.riskcontrol.decision.service.RuleEngine;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorService {
@@ -33,6 +36,10 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
     private final ModelGateway modelGateway;
     private final DecisionPostProcessService decisionPostProcessService;
     private final DecisionAuditService decisionAuditService;
+
+    // Note 4: Redisson distributed lock. Optional so unit tests / offline runs work without Redis.
+    @Autowired(required = false)
+    private RedissonClient redissonClient;
 
     public DecisionOrchestratorServiceImpl(DecisionRepository decisionRepository,
                                            FeatureService featureService,
@@ -69,27 +76,55 @@ public class DecisionOrchestratorServiceImpl implements DecisionOrchestratorServ
     public DecisionOutcome evaluate(DecisionCommand command) {
         validate(command);
 
-        Optional<DecisionOutcome> existing = decisionRepository.findByPartnerRequest(
-                command.getTenantId(),
-                command.getPartnerCode(),
-                command.getSceneCode(),
-                command.getPartnerRequestId()
-        );
-        if (existing.isPresent()) {
-            return existing.get();
+        // Note 4: serialize concurrent evaluations that share the same partner request id
+        // so a duplicate request cannot pass the idempotency check and double-save.
+        String lockKey = "rc:eval:"
+                + command.getTenantId() + ":"
+                + command.getPartnerCode() + ":"
+                + command.getSceneCode() + ":"
+                + command.getPartnerRequestId();
+
+        RLock lock = redissonClient == null ? null : redissonClient.getLock(lockKey);
+        boolean locked = false;
+        if (lock != null) {
+            try {
+                locked = lock.tryLock(3, 30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                locked = false;
+            }
         }
+        try {
+            Optional<DecisionOutcome> existing = decisionRepository.findByPartnerRequest(
+                    command.getTenantId(),
+                    command.getPartnerCode(),
+                    command.getSceneCode(),
+                    command.getPartnerRequestId()
+            );
+            if (existing.isPresent()) {
+                return existing.get();
+            }
 
-        long start = System.currentTimeMillis();
-        FeatureSnapshot featureSnapshot = featureService.buildSnapshot(command);
-        List<RuleHit> ruleHits = ruleEngine.evaluate(command, featureSnapshot);
-        List<ModelDecision> modelResults = modelGateway.evaluate(command, featureSnapshot);
-        DecisionOutcome outcome = decide(command, ruleHits, modelResults);
-        outcome.setCostMs((int) (System.currentTimeMillis() - start));
+            long start = System.currentTimeMillis();
+            FeatureSnapshot featureSnapshot = featureService.buildSnapshot(command);
+            List<RuleHit> ruleHits = ruleEngine.evaluate(command, featureSnapshot);
+            List<ModelDecision> modelResults = modelGateway.evaluate(command, featureSnapshot);
+            DecisionOutcome outcome = decide(command, ruleHits, modelResults);
+            outcome.setCostMs((int) (System.currentTimeMillis() - start));
 
-        decisionRepository.save(command, featureSnapshot, ruleHits, modelResults, outcome);
-        decisionAuditService.recordDecisionCreated(command, outcome);
-        decisionPostProcessService.handleDecision(command, outcome);
-        return outcome;
+            decisionRepository.save(command, featureSnapshot, ruleHits, modelResults, outcome);
+            decisionAuditService.recordDecisionCreated(command, outcome);
+            decisionPostProcessService.handleDecision(command, outcome);
+            return outcome;
+        } finally {
+            if (locked && lock != null) {
+                try {
+                    lock.unlock();
+                } catch (IllegalStateException ignore) {
+                    // lock already released
+                }
+            }
+        }
     }
 
     @Override

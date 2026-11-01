@@ -37,7 +37,7 @@
         <slf4j.version>1.7.36</slf4j.version>
         <logback.version>1.2.12</logback.version>
         <junit.version>4.13.2</junit.version>
-        <hibernate.validator.version>5.4.3.Final</hibernate.validator.version>
+        <hibernate.validator.version>6.2.5.Final</hibernate.validator.version>
         <javax.servlet.version>3.1.0</javax.servlet.version>
         <swagger.annotations.version>1.6.12</swagger.annotations.version>
         <flink.version>1.13.6</flink.version>
@@ -142,6 +142,19 @@
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-actuator</artifactId>
+                <version>${spring.boot.version}</version>
+            </dependency>
+
+            <!-- Pin core Spring Boot artifacts so transitive deps (e.g. rocketmq-spring-boot-starter)
+                 cannot drag in an older Spring Boot version. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter</artifactId>
+                <version>${spring.boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-autoconfigure</artifactId>
                 <version>${spring.boot.version}</version>
             </dependency>
 
@@ -275,6 +288,36 @@
                 <groupId>org.apache.spark</groupId>
                 <artifactId>spark-graphx_2.12</artifactId>
                 <version>${spark.version}</version>
+            </dependency>
+
+            <!-- Note 3: pin RocketMQ client to the 4.9.x line.
+                 rocketmq-spring-boot 2.2.3 is built against 4.9.x; the 5.0.0
+                 client that gets resolved transitively is incompatible and
+                 leaves the consumer's internal namesrvAddr null ("connect to null"). -->
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <version>4.9.7</version>
+ </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-remoting</artifactId>
+                <version>4.9.7</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-common</artifactId>
+                <version>4.9.7</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-logging</artifactId>
+                <version>4.9.7</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-acl</artifactId>
+                <version>4.9.7</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

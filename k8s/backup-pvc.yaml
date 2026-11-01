@@ -1,0 +1,12 @@
+# 风控数据库备份 PVC（local-path，绑定到 k3s-worker1，与 mysql 同节点方便本地保留）
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: riskcontrol-backup
+  namespace: riskcontrol
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
