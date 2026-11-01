@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: riskcontrol-server
+  namespace: riskcontrol
+  labels:
+    app: riskcontrol-server
+    tier: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: riskcontrol-server
+  template:
+    metadata:
+      labels:
+        app: riskcontrol-server
+    spec:
+      nodeName: k3s-worker4
+      imagePullSecrets:
+      - name: galaxy-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: riskcontrol-server
+        image: registry.galaxy.local:30500/riskcontrol/riskcontrol-server:git-ce6e8bf
+        imagePullPolicy: IfNotPresent
+        ports:
+        - {containerPort: 8080, name: http}
+        env:
+        - {name: RISKCONTROL_PORT, value: "8080"}
+        - {name: RISKCONTROL_LOG_LEVEL, value: "INFO"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+        - {name: HOME, value: "/tmp"}
+        - {name: XDG_CACHE_HOME, value: "/tmp"}
+        resources:
+          requests: {cpu: 200m, memory: 512Mi}
+          limits: {memory: 2Gi}
+        startupProbe:
+          httpGet: {path: /health, port: 8080}
+          failureThreshold: 30
+          periodSeconds: 5
+        readinessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /health, port: 8080}
+          periodSeconds: 20
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - {name: tmp, emptyDir: {}}

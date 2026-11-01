@@ -1,0 +1,89 @@
+# 风险控制系统 - Python 推理服务 Deployment
+# 重要：本镜像含 tensorflow / torch，需要支持 AVX2 的 CPU。
+# 当前集群中仅 ubuntu2404-dev 节点具备 AVX2，因此调度到该节点。
+# 镜像已通过 docker save + k3s ctr import 直接导入该节点 containerd；
+# 使用 imagePullPolicy: IfNotPresent 避免向私有仓库拉取（大镜像上传不稳定）。
+# 应用实际监听 8080（gunicorn），注意端口与探针保持一致。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: riskcontrol-server
+  namespace: riskcontrol
+  labels:
+    app: riskcontrol-server
+    tier: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: riskcontrol-server
+  template:
+    metadata:
+      labels:
+        app: riskcontrol-server
+    spec:
+      imagePullSecrets:
+        - name: galaxy-registry
+      nodeName: ubuntu2404-dev
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: riskcontrol-server
+          image: registry.galaxy.local:30500/riskcontrol/riskcontrol-server:git-ce6e8bf
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: RISKCONTROL_PORT
+              value: "8080"
+            - name: RISKCONTROL_HOST
+              value: "0.0.0.0"
+            - name: RISKCONTROL_LOG_LEVEL
+              value: "INFO"
+          resources:
+            requests:
+              cpu: 1
+              memory: 2Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 20
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: models
+              mountPath: /app/models
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: models
+          emptyDir: {}
