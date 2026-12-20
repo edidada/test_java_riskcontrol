@@ -1,142 +1,226 @@
-import logging
-import time
-from typing import List, Dict
+"""Supervised interpretable classifier for risk decisions (offline trained).
 
+Default model is logistic regression (regulatory friendly). XGBoost is optional
+and only used when explicitly requested at training time and installed.
+Both are trained by ``train.py`` and loaded from ``models/classifier.joblib``;
+no synthetic training happens at request time.
+"""
+
+import logging
+import os
+import time
+
+import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
 from .feature_engineering import FeatureEngineering
+from .feature_schema import FEATURE_NAMES, FEATURE_VERSION
 
 logger = logging.getLogger(__name__)
 
-try:
-    from xgboost import XGBClassifier  # type: ignore
-
-    HAS_XGBOOST = True
-except Exception:  # noqa: E722
-    HAS_XGBOOST = False
+CLASSIFIER_ARTIFACT = "classifier.joblib"
 
 
 class InterpretableClassifier:
-    def __init__(self):
-        self.feature_engineering = FeatureEngineering()
-        self.feature_names: List[str] = []
+    """Loads a trained classifier artifact and explains each prediction."""
+
+    def __init__(self, models_dir=None, feature_engineering=None):
+        self.models_dir = models_dir or os.getenv("RISKCONTROL_MODELS_DIR", "models")
+        self.feature_engineering = feature_engineering or FeatureEngineering()
+        self.feature_names = list(FEATURE_NAMES)
+        self.model_type = "rules_fallback"
+        self.model_version = "rules-fallback"
         self.threshold = 0.5
-        self.model_type = "xgboost" if HAS_XGBOOST else "logistic_regression"
-        self.scaler = StandardScaler()
-        self.model = self._init_model()
-        self._prepare_training_data()
-        self._fit()
+        self.scaler = None
+        self.model = None
+        self.is_trained = False
+        self.status = "DEGRADED"
+        self.load_error = None
+        self.load_models()
 
-    def _init_model(self):
-        if self.model_type == "xgboost":
-            return XGBClassifier(
-                n_estimators=80,
-                max_depth=4,
-                learning_rate=0.1,
-                subsample=0.8,
-                colsample_bytree=0.8,
-                reg_lambda=1.0,
-                objective="binary:logistic",
-                eval_metric="logloss",
-                verbosity=0,
-            )
-        return LogisticRegression(max_iter=200, solver="liblinear")
-
-    def _prepare_training_data(self):
-        np.random.seed(7)
-        normal = np.random.randn(1200, 10)
-        normal = normal * np.array([1000, 50, 10, 100, 5, 0.5, 24, 0.3, 1000, 0.8]) + \
-                 np.array([5000, 25, 5, 50, 2, 0.3, 12, 0.2, 500, 0.4])
-
-        fraud = np.random.randn(200, 10)
-        fraud = fraud * np.array([5000, 80, 15, 200, 10, 0.8, 3, 0.7, 3000, 0.9]) + \
-                np.array([80000, 40, 8, 150, 8, 0.7, 2, 0.6, 2000, 0.8])
-
-        X = np.vstack([normal, fraud])
-        y = np.concatenate([np.zeros(normal.shape[0]), np.ones(fraud.shape[0])])
-
-        txn = {
-            "amount": 10000,
-            "frequency": 3,
-            "timestamp": int(time.time() * 1000),
-            "device_id": "android_001",
-            "latitude": 31.2,
-            "longitude": 121.5,
-            "user_id": "user_seed",
-        }
-        feats = self.feature_engineering.extract_transaction_features(txn)
-        ordered = sorted(list(feats.keys()))
-        self.feature_names = ordered + [f"f{i}" for i in range(max(0, X.shape[1] - len(ordered)))]
-
-        if self.model_type == "logistic_regression":
-            self.X_train = self.scaler.fit_transform(X)
-        else:
-            self.X_train = X
-        self.y_train = y
-
-    def _fit(self):
-        self.model.fit(self.X_train, self.y_train)
-        logger.info("Interpretable classifier trained with %s", self.model_type)
-
-    def _get_feature_vector(self, data: Dict) -> np.ndarray:
-        feats = self.feature_engineering.extract_transaction_features(data)
-        ordered = [feats.get(name, 0.0) for name in sorted(feats.keys())]
-        if len(ordered) < 10:
-            ordered += [0.0] * (10 - len(ordered))
-        else:
-            ordered = ordered[:10]
-        X = np.array(ordered, dtype=float).reshape(1, -1)
-        if self.model_type == "logistic_regression":
-            X = self.scaler.transform(X)
-        return X
-
-    def _explain_lr(self, X: np.ndarray) -> Dict:
-        coef = self.model.coef_[0]
-        contrib = (coef * X.flatten()).tolist()
-        pairs = list(zip(self.feature_names[: len(coef)], contrib))
-        top = sorted(pairs, key=lambda x: abs(x[1]), reverse=True)[:5]
-        global_imp = [{"name": self.feature_names[i], "weight": float(coef[i])} for i in range(len(coef))]
-        return {
-            "method": "coefficients",
-            "top_features": [{"name": n, "contribution": float(v)} for n, v in top],
-            "global_importance": global_imp,
-        }
-
-    def _explain_xgb(self, X: np.ndarray) -> Dict:
+    def load_models(self):
+        path = os.path.join(self.models_dir, CLASSIFIER_ARTIFACT)
+        if not os.path.exists(path):
+            logger.warning("Classifier artifact not found at %s; running in DEGRADED rules mode", path)
+            return False
         try:
-            imp = self.model.feature_importances_.tolist()
-        except Exception:  # noqa: E722
-            imp = [0.0] * X.shape[1]
-        contrib = (X.flatten() * np.array(imp)).tolist()
-        pairs = list(zip(self.feature_names[: len(imp)], contrib))
-        top = sorted(pairs, key=lambda x: abs(x[1]), reverse=True)[:5]
-        global_imp = [{"name": self.feature_names[i], "weight": float(imp[i])} for i in range(len(imp))]
-        return {
-            "method": "feature_importance",
-            "top_features": [{"name": n, "contribution": float(v)} for n, v in top],
-            "global_importance": global_imp,
-        }
+            artifact = joblib.load(path)
+            if artifact.get("feature_names") != self.feature_names:
+                raise ValueError("artifact feature schema mismatch")
+            self.scaler = artifact["scaler"]
+            self.model = artifact["model"]
+            self.model_type = artifact.get("model_type", "logistic_regression")
+            self.model_version = artifact.get("model_version", "classifier-v2")
+            self.threshold = float(artifact.get("threshold", 0.5))
+            self.is_trained = True
+            self.status = "SUCCESS"
+            self.load_error = None
+            logger.info("Loaded classifier version=%s type=%s", self.model_version, self.model_type)
+            return True
+        except Exception as exc:
+            self.is_trained = False
+            self.status = "DEGRADED"
+            self.load_error = "%s: %s" % (type(exc).__name__, exc)
+            logger.error("Failed to load classifier: %s", self.load_error)
+            return False
 
-    def predict(self, data: Dict) -> Dict:
-        X = self._get_feature_vector(data)
+    def predict(self, data):
+        data = data or {}
+        features = self.feature_engineering.extract_transaction_features(data)
+        vector = self.feature_engineering.extract_feature_vector(data)
+
+        if not self.is_trained:
+            probability = self._rule_probability(features)
+            return self._response(
+                data, probability, "RULES_FALLBACK",
+                {
+                    "method": "rules",
+                    "top_features": [],
+                    "global_importance": [],
+                },
+                status="DEGRADED",
+            )
+
+        X_scaled = self.scaler.transform(vector)
         if hasattr(self.model, "predict_proba"):
-            proba = float(self.model.predict_proba(X)[0][1])
-        else:
-            pred = self.model.predict(X)
-            proba = float(pred[0])
-        is_fraud = proba >= self.threshold
-        if self.model_type == "logistic_regression":
-            explanation = self._explain_lr(X)
-        else:
-            explanation = self._explain_xgb(X)
+            probability = float(self.model.predict_proba(X_scaled)[0][1])
+        else:  # pragma: no cover - defensive
+            probability = float(self.model.predict(X_scaled)[0])
+
+        explanation = self._explain(X_scaled, vector)
+        return self._response(data, probability, self.model_type.upper(), explanation, status=self.status)
+
+    def _response(self, data, probability, model_name, explanation, status):
         return {
             "transaction_id": data.get("transaction_id", ""),
-            "is_fraud": bool(is_fraud),
-            "probability": proba,
-            "model": self.model_type.upper(),
+            "is_fraud": bool(probability >= self.threshold),
+            "probability": round(float(probability), 4),
+            "threshold": round(self.threshold, 4),
+            "model": model_name,
+            "model_version": self.model_version,
+            "status": status,
             "explanation": explanation,
             "timestamp": int(time.time() * 1000),
         }
 
+    def _explain(self, X_scaled, x_raw):
+        if self.model_type == "xgboost":
+            importances = np.asarray(getattr(self.model, "feature_importances_", np.zeros(X_scaled.shape[1])), dtype=float)
+            contributions = importances * x_raw.flatten()
+            global_importance = [
+                {"name": self.feature_names[i], "weight": float(importances[i])}
+                for i in range(len(self.feature_names))
+            ]
+            method = "feature_importance_approx"
+        else:
+            coef = np.asarray(self.model.coef_[0], dtype=float)
+            contributions = coef * X_scaled.flatten()
+            global_importance = [
+                {"name": self.feature_names[i], "weight": float(coef[i])}
+                for i in range(len(self.feature_names))
+            ]
+            method = "linear_coefficients"
+
+        order = np.argsort(-np.abs(contributions))[:5]
+        top_features = [
+            {"name": self.feature_names[int(i)], "contribution": round(float(contributions[int(i)]), 6)}
+            for i in order
+        ]
+        return {"method": method, "top_features": top_features, "global_importance": global_importance}
+
+    def _rule_probability(self, features):
+        risk = 0.1
+        risk += min(max(float(features.get("amount_percentile", 0.0)), 0.0), 1.0) * 0.35
+        risk += 0.15 if features.get("is_night") else 0.0
+        risk += 0.2 if features.get("is_emulator") else 0.0
+        risk += min(max(float(features.get("location_change", 0.0)), 0.0) / 500.0, 1.0) * 0.2
+        risk += min(max(float(features.get("frequency_ratio", 0.0)), 0.0), 1.0) * 0.15
+        risk += min(max(float(features.get("device_risk", 0.2)) - 0.2, 0.0), 1.0) * 0.2
+        risk += min(max(float(features.get("velocity", 0.0)), 0.0), 1.0) * 0.15
+        return float(min(risk, 1.0))
+
+
+def train_interpretable_classifier(
+    feature_matrix,
+    labels,
+    models_dir="models",
+    model_type="logistic_regression",
+    seed=42,
+    model_version=None,
+    test_ratio=0.2,
+):
+    """Fit a supervised classifier on extracted features and save the artifact."""
+    X = np.asarray(feature_matrix, dtype=np.float64)
+    y = np.asarray(labels).astype(int)
+    if X.ndim != 2 or X.shape[1] != len(FEATURE_NAMES):
+        raise ValueError("feature_matrix must have shape (n, %d)" % len(FEATURE_NAMES))
+    if X.shape[0] != y.shape[0]:
+        raise ValueError("feature_matrix and labels length mismatch")
+    if len(np.unique(y)) < 2:
+        raise ValueError("labels must contain both classes")
+
+    os.makedirs(models_dir, exist_ok=True)
+    scaler = StandardScaler().fit(X)
+    X_scaled = scaler.transform(X)
+
+    if model_type == "xgboost":
+        from xgboost import XGBClassifier
+
+        model = XGBClassifier(
+            n_estimators=80,
+            max_depth=4,
+            learning_rate=0.1,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            reg_lambda=1.0,
+            objective="binary:logistic",
+            eval_metric="logloss",
+            random_state=seed,
+            verbosity=0,
+        )
+    else:
+        model_type = "logistic_regression"
+        model = LogisticRegression(max_iter=500, solver="liblinear", random_state=seed)
+
+    # Deterministic, stratified-ish holdout for reporting metrics.
+    rng = np.random.RandomState(seed)
+    order = rng.permutation(X.shape[0])
+    split = max(1, int(X.shape[0] * (1 - test_ratio)))
+    if X.shape[0] >= 50:
+        train_idx, test_idx = order[:split], order[split:]
+    else:
+        train_idx, test_idx = order, order
+
+    model.fit(X_scaled[train_idx], y[train_idx])
+    metrics = {}
+    try:
+        probe = X_scaled[test_idx]
+        if len(np.unique(y[train_idx])) >= 2:
+            proba = model.predict_proba(probe)[:, 1]
+            metrics["holdout_auc"] = float(roc_auc_score(y[test_idx], proba)) if len(np.unique(y[test_idx])) >= 2 else None
+            metrics["holdout_accuracy"] = float(np.mean((proba >= 0.5).astype(int) == y[test_idx]))
+    except Exception as exc:  # metrics are informational only
+        logger.warning("Failed to compute classifier metrics: %s", exc)
+
+    # Refit on all rows so the shipped model uses every labelled sample.
+    model.fit(X_scaled, y)
+
+    artifact = {
+        "artifact_type": "interpretable_classifier",
+        "feature_names": list(FEATURE_NAMES),
+        "feature_version": FEATURE_VERSION,
+        "model_type": model_type,
+        "model_version": model_version or ("classifier-%s-v2" % model_type),
+        "threshold": 0.5,
+        "scaler": scaler,
+        "model": model,
+        "metrics": metrics,
+        "training_samples": int(X.shape[0]),
+    }
+    joblib.dump(artifact, os.path.join(models_dir, CLASSIFIER_ARTIFACT))
+    classifier = InterpretableClassifier(models_dir=models_dir)
+    logger.info("Trained classifier version=%s metrics=%s", artifact["model_version"], metrics)
+    return classifier

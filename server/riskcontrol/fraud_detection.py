@@ -1,489 +1,482 @@
+"""Fraud detection ensemble with offline-trained artifacts and PyTorch autoencoder.
+
+Design notes
+------------
+* The service never trains at import/startup time. ``train.py`` builds the
+  artifacts under ``models/`` and :class:`FraudDetectionModel` only loads them.
+* All risk scores follow one convention: ``risk ∈ [0, 1]``, **higher = more
+  risky**. Unsupervised anomaly models output ``-decision_function`` (lower
+  decision_function means more anomalous); the autoencoder outputs the
+  reconstruction error. Both are normalised by bounds stored at training time.
+* PyTorch is the default autoencoder backend. If torch is unavailable the
+  trainer falls back to scikit-learn ``MLPRegressor`` and records that in the
+  artifact.
+"""
+
+import json
 import logging
 import os
 import time
+from datetime import datetime, timezone
 
 import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest
 from sklearn.neighbors import LocalOutlierFactor
+from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 
 from .feature_engineering import FeatureEngineering
+from .feature_schema import FEATURE_NAMES, FEATURE_VERSION
 
 logger = logging.getLogger(__name__)
 
+ARTIFACT_FILE = "fraud_detection.joblib"
+TORCH_WEIGHTS_FILE = "autoencoder_torch.pth"
+MANIFEST_FILE = "manifest.json"
+ENSEMBLE_WEIGHTS = {
+    "isolation_forest": 0.25,
+    "local_outlier_factor": 0.25,
+    "one_class_svm": 0.25,
+    "autoencoder": 0.25,
+}
+AE_HIDDEN_DIMS = (64, 32, 16)
+DEFAULT_EPOCHS = 40
+DEFAULT_BATCH_SIZE = 32
+DECISION_THRESHOLD_FLOOR = 0.5
+
+
+def torch_available():
+    try:
+        import torch  # noqa: F401
+
+        return True
+    except Exception:  # pragma: no cover - environment dependent
+        return False
+
+
+if torch_available():
+    import torch
+    import torch.nn as nn
+    from torch.utils.data import DataLoader, TensorDataset
+
+    class AutoencoderPyTorch(nn.Module):
+        """Symmetric MLP autoencoder (input_dim -> 64 -> 32 -> 16 -> 32 -> 64 -> input_dim)."""
+
+        def __init__(self, input_dim=len(FEATURE_NAMES)):
+            super(AutoencoderPyTorch, self).__init__()
+            h1, h2, h3 = AE_HIDDEN_DIMS
+            self.encoder = nn.Sequential(
+                nn.Linear(input_dim, h1),
+                nn.ReLU(),
+                nn.Linear(h1, h2),
+                nn.ReLU(),
+                nn.Linear(h2, h3),
+                nn.ReLU(),
+            )
+            self.decoder = nn.Sequential(
+                nn.Linear(h3, h2),
+                nn.ReLU(),
+                nn.Linear(h2, h1),
+                nn.ReLU(),
+                nn.Linear(h1, input_dim),
+            )
+
+        def forward(self, x):
+            return self.decoder(self.encoder(x))
+
+else:  # pragma: no cover - environment dependent
+    torch = None
+    nn = None
+    DataLoader = None
+    TensorDataset = None
+    AutoencoderPyTorch = None
+
+
+def _sigmoid_free_clip(value, low, high):
+    span = high - low
+    if span <= 1e-9:
+        return 0.0
+    return float(min(max((value - low) / span, 0.0), 1.0))
+
+
+def train_fraud_model(
+    feature_matrix,
+    labels=None,
+    models_dir="models",
+    backend="torch",
+    seed=42,
+    epochs=DEFAULT_EPOCHS,
+    model_version=None,
+):
+    """Fit the unsupervised fraud ensemble and save artifacts.
+
+    :param feature_matrix: array-like of shape (n_samples, len(FEATURE_NAMES))
+        produced by ``FeatureEngineering.extract_feature_vector``.
+    :param labels: optional 0/1 array. Unsupervised models are fitted on the
+        normal rows only when labels are provided.
+    """
+    X = np.asarray(feature_matrix, dtype=np.float64)
+    if X.ndim != 2 or X.shape[1] != len(FEATURE_NAMES):
+        raise ValueError("feature_matrix must have shape (n, %d)" % len(FEATURE_NAMES))
+    if X.shape[0] < 20:
+        raise ValueError("need at least 20 samples to train the fraud model")
+
+    y = None if labels is None else np.asarray(labels).astype(int)
+    fit_mask = np.ones(X.shape[0], dtype=bool) if y is None else (y == 0)
+    if fit_mask.sum() < 10:
+        fit_mask = np.ones(X.shape[0], dtype=bool)
+
+    os.makedirs(models_dir, exist_ok=True)
+    scaler = StandardScaler().fit(X[fit_mask])
+    X_fit = scaler.transform(X[fit_mask])
+    X_all = scaler.transform(X)
+
+    isolation_forest = IsolationForest(
+        n_estimators=100, contamination=0.05, max_samples=min(256, X_fit.shape[0]), random_state=seed, n_jobs=-1
+    ).fit(X_fit)
+    lof = LocalOutlierFactor(n_neighbors=min(20, max(2, X_fit.shape[0] - 1)), contamination=0.05, novelty=True, n_jobs=-1).fit(X_fit)
+    ocsvm = OneClassSVM(kernel="rbf", nu=0.05, gamma="scale").fit(X_fit)
+
+    score_bounds = {
+        "isolation_forest": _risk_bounds(-isolation_forest.decision_function(X_fit)),
+        "local_outlier_factor": _risk_bounds(-lof.decision_function(X_fit)),
+        "one_class_svm": _risk_bounds(-ocsvm.decision_function(X_fit)),
+    }
+
+    ae_backend = backend
+    sklearn_ae = None
+    torch_state_path = os.path.join(models_dir, TORCH_WEIGHTS_FILE)
+    torch_model = None
+    if ae_backend == "torch" and not torch_available():
+        logger.warning("PyTorch backend requested but torch is not installed; falling back to sklearn MLPRegressor")
+        ae_backend = "sklearn"
+
+    if ae_backend == "torch":
+        torch.manual_seed(seed)
+        torch_model = AutoencoderPyTorch(input_dim=X.shape[1])
+        optimizer = torch.optim.Adam(torch_model.parameters(), lr=0.001)
+        criterion = torch.nn.MSELoss()
+        tensor = torch.FloatTensor(X_fit)
+        generator = torch.Generator().manual_seed(seed)
+        loader = DataLoader(
+            TensorDataset(tensor, tensor),
+            batch_size=min(DEFAULT_BATCH_SIZE, X_fit.shape[0]),
+            shuffle=True,
+            generator=generator,
+        )
+        torch_model.train()
+        for _ in range(epochs):
+            for batch_x, batch_y in loader:
+                optimizer.zero_grad()
+                loss = criterion(torch_model(batch_x), batch_y)
+                loss.backward()
+                optimizer.step()
+        errors = _torch_reconstruction_errors(torch_model, X_fit)
+        torch.save(torch_model.state_dict(), torch_state_path)
+    else:
+        sklearn_ae = MLPRegressor(
+            hidden_layer_sizes=(64, 32, 16, 32, 64),
+            activation="relu",
+            solver="adam",
+            max_iter=300,
+            random_state=seed,
+        ).fit(X_fit, X_fit)
+        reconstructed = sklearn_ae.predict(X_fit)
+        errors = np.mean((X_fit - reconstructed) ** 2, axis=1)
+        ae_backend = "sklearn"
+
+    ae_error_bound_high = float(np.quantile(errors, 0.995))
+    ae_error_bound_low = float(np.quantile(errors, 0.5))
+    if ae_error_bound_high - ae_error_bound_low <= 1e-9:
+        ae_error_bound_high = ae_error_bound_low + 1e-9
+    score_bounds["autoencoder"] = [ae_error_bound_low, ae_error_bound_high]
+
+    artifact = {
+        "artifact_type": "fraud_detection",
+        "feature_names": list(FEATURE_NAMES),
+        "feature_version": FEATURE_VERSION,
+        "model_version": model_version or "fraud-ensemble-v2",
+        "trained_at": datetime.now(timezone.utc).isoformat(),
+        "seed": seed,
+        "ae_backend": ae_backend,
+        "ae_torch_weights": TORCH_WEIGHTS_FILE if ae_backend == "torch" else None,
+        "ae_hidden_dims": list(AE_HIDDEN_DIMS),
+        "scaler": scaler,
+        "isolation_forest": isolation_forest,
+        "local_outlier_factor": lof,
+        "one_class_svm": ocsvm,
+        "sklearn_autoencoder": sklearn_ae,
+        "score_bounds": score_bounds,
+        "ensemble_weights": dict(ENSEMBLE_WEIGHTS),
+        "training_samples": int(X.shape[0]),
+        "training_fit_samples": int(fit_mask.sum()),
+    }
+
+    model = FraudDetectionModel(models_dir=models_dir, backend=ae_backend, auto_load=False)
+    model._apply_artifact(artifact)
+    model.is_trained = True
+    model.status = "SUCCESS"
+    if torch_model is not None:
+        model.torch_model = AutoencoderPyTorch(input_dim=X.shape[1])
+        model.torch_model.load_state_dict(torch.load(torch_state_path, map_location="cpu", weights_only=True))
+        model.torch_model.eval()
+
+    train_scores = model.score_matrix(X[fit_mask])
+    threshold = max(DECISION_THRESHOLD_FLOOR, float(min(0.95, np.quantile(train_scores, 0.99))))
+    artifact["threshold"] = threshold
+    artifact["training_risk_summary"] = {
+        "mean": float(np.mean(train_scores)),
+        "p50": float(np.median(train_scores)),
+        "p99": float(np.quantile(train_scores, 0.99)),
+        "max": float(np.max(train_scores)),
+    }
+    joblib.dump(artifact, os.path.join(models_dir, ARTIFACT_FILE))
+    model.threshold = threshold
+    _update_manifest(models_dir, model, artifact)
+    logger.info(
+        "Trained fraud model version=%s backend=%s samples=%s threshold=%.4f",
+        artifact["model_version"], ae_backend, X.shape[0], threshold,
+    )
+    return model
+
+
+def _risk_bounds(raw_risk_scores, low_quantile=0.5, high_quantile=0.99):
+    """Normalise so a median normal sample maps to 0 and the extreme tail maps to 1."""
+    low = float(np.quantile(raw_risk_scores, low_quantile))
+    high = float(np.quantile(raw_risk_scores, high_quantile))
+    if high - low <= 1e-6:
+        low = float(np.min(raw_risk_scores))
+        high = float(np.max(raw_risk_scores)) + 1e-6
+    return [low, high]
+
+
+def _torch_reconstruction_errors(model, X_scaled):
+    with torch.no_grad():
+        tensor = torch.FloatTensor(X_scaled)
+        reconstructed = model(tensor).numpy()
+    return np.mean((X_scaled - reconstructed) ** 2, axis=1)
+
+
+def _update_manifest(models_dir, model, artifact):
+    path = os.path.join(models_dir, MANIFEST_FILE)
+    manifest = {}
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                manifest = json.load(handle)
+        except (OSError, ValueError):
+            manifest = {}
+    manifest["fraud_detection"] = {
+        "model_version": artifact["model_version"],
+        "feature_version": artifact["feature_version"],
+        "backend": artifact["ae_backend"],
+        "threshold": model.threshold,
+        "trained_at": artifact["trained_at"],
+        "training_samples": artifact["training_samples"],
+    }
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2)
+
 
 class FraudDetectionModel:
-    """基于真实机器学习的欺诈检测模型"""
+    """Loads a trained artifact and scores transactions; degrades to rules if missing."""
 
-    def __init__(self):
-        self.feature_engineering = FeatureEngineering()
-        self.threshold = 0.5
-        self.scaler = StandardScaler()
+    def __init__(self, models_dir=None, backend="torch", feature_engineering=None, auto_load=True):
+        self.models_dir = models_dir or os.getenv("RISKCONTROL_MODELS_DIR", "models")
+        self.backend = backend
+        self.feature_engineering = feature_engineering or FeatureEngineering()
+        self.feature_names = list(FEATURE_NAMES)
         self.is_trained = False
-        self._init_models()
-        self._prepare_training_data()
-
-    def _init_models(self):
-        """初始化真实的机器学习模型"""
-        self.isolation_forest = IsolationForest(
-            n_estimators=100,
-            contamination=0.1,
-            max_samples=256,
-            random_state=42,
-            n_jobs=-1
-        )
-
-        self.local_outlier_factor = LocalOutlierFactor(
-            n_neighbors=20,
-            contamination=0.1,
-            novelty=True,
-            n_jobs=-1
-        )
-
-        self.one_class_svm = OneClassSVM(
-            kernel='rbf',
-            nu=0.1,
-            gamma='scale'
-        )
-
-        self.autoencoder = None
-
-        self.models = {
-            "isolation_forest": "IsolationForest",
-            "local_outlier_factor": "LocalOutlierFactor",
-            "one_class_svm": "OneClassSVM",
-            "autoencoder": "Autoencoder"
-        }
-
-        logger.info("Initialized real ML models: IsolationForest, LOF, OneClassSVM, Autoencoder")
-
-    def _prepare_training_data(self):
-        """准备训练数据 - 生成合成训练数据集"""
-        np.random.seed(42)
-        n_normal = 1000
-        n_anomaly = 100
-
-        normal_data = np.random.randn(n_normal, 10)
-        normal_data = normal_data * np.array([1000, 50, 10, 100, 5, 0.5, 24, 0.3, 1000, 0.8]) + \
-                      np.array([5000, 25, 5, 50, 2, 0.3, 12, 0.2, 500, 0.4])
-
-        anomaly_data = np.random.randn(n_anomaly, 10)
-        anomaly_data = anomaly_data * np.array([5000, 80, 15, 200, 10, 0.8, 3, 0.7, 3000, 0.9]) + \
-                       np.array([80000, 40, 8, 150, 8, 0.7, 2, 0.6, 2000, 0.8])
-
-        self.X_train = np.vstack([normal_data, anomaly_data])
-        self.y_train = np.concatenate([np.zeros(n_normal), np.ones(n_anomaly)])
-
-        self.X_train_scaled = self.scaler.fit_transform(self.X_train)
-
-        try:
-            self.isolation_forest.fit(self.X_train_scaled)
-            self.local_outlier_factor.fit(self.X_train_scaled)
-            self.one_class_svm.fit(self.X_train_scaled)
-
-            self._init_autoencoder_model()
-            self._train_autoencoder()
-
-            self.is_trained = True
-            logger.info("All ML models trained successfully")
-        except Exception as e:
-            logger.warning("Model training encountered issue: %s, using fallback", e)
-
-    def _init_autoencoder_model(self):
-        """初始化深度学习自编码器模型 (TensorFlow/PyTorch)"""
-        self.keras_model = None
+        self.status = "DEGRADED"
+        self.model_version = "rules-fallback"
+        self.threshold = DECISION_THRESHOLD_FLOOR
+        self.scaler = None
+        self.isolation_forest = None
+        self.local_outlier_factor = None
+        self.one_class_svm = None
+        self.sklearn_autoencoder = None
         self.torch_model = None
-        self.use_keras = False
-        self.use_torch = False
+        self.ae_backend = None
+        self.score_bounds = {}
+        self.load_error = None
+        if auto_load:
+            self.load_models(self.models_dir)
 
+    # ------------------------------------------------------------------ loading
+    def load_models(self, models_dir=None):
+        path = os.path.join(models_dir or self.models_dir, ARTIFACT_FILE)
+        if not os.path.exists(path):
+            self.load_error = "artifact not found: %s" % path
+            logger.warning("Fraud model artifact not found at %s; running in DEGRADED rules mode", path)
+            return False
         try:
-            from tensorflow import keras
-            from tensorflow.keras import layers
-
-            encoding_dim = 16
-
-            input_layer = keras.Input(shape=(10,))
-            encoded = layers.Dense(64, activation='relu')(input_layer)
-            encoded = layers.Dense(32, activation='relu')(encoded)
-            encoded = layers.Dense(encoding_dim, activation='relu')(encoded)
-
-            decoded = layers.Dense(32, activation='relu')(encoded)
-            decoded = layers.Dense(64, activation='relu')(decoded)
-            decoded = layers.Dense(10, activation='linear')(decoded)
-
-            autoencoder = keras.Model(input_layer, decoded)
-            autoencoder.compile(optimizer='adam', loss='mse')
-
-            self.keras_model = autoencoder
-            self.use_keras = True
-            logger.info("TensorFlow Keras Autoencoder initialized")
-
-        except ImportError:
-            logger.warning("TensorFlow not available")
-
-        if not self.use_keras:
-            try:
-                import torch.nn as nn
-                import torch.optim as optim
-
-                class AutoencoderPyTorch(nn.Module):
-                    def __init__(self, input_dim=10):
-                        super(AutoencoderPyTorch, self).__init__()
-                        self.encoder = nn.Sequential(
-                            nn.Linear(input_dim, 64),
-                            nn.ReLU(),
-                            nn.Linear(64, 32),
-                            nn.ReLU(),
-                            nn.Linear(32, 16),
-                            nn.ReLU()
-                        )
-                        self.decoder = nn.Sequential(
-                            nn.Linear(16, 32),
-                            nn.ReLU(),
-                            nn.Linear(32, 64),
-                            nn.ReLU(),
-                            nn.Linear(64, input_dim)
-                        )
-
-                    def forward(self, x):
-                        encoded = self.encoder(x)
-                        decoded = self.decoder(encoded)
-                        return decoded
-
-                self.torch_model = AutoencoderPyTorch(input_dim=10)
-                self.torch_optimizer = optim.Adam(self.torch_model.parameters(), lr=0.001)
-                self.torch_criterion = nn.MSELoss()
-                self.use_torch = True
-                logger.info("PyTorch Autoencoder initialized")
-
-            except ImportError:
-                logger.warning("PyTorch not available")
-
-        if not self.use_keras and not self.use_torch:
-            from sklearn.neural_network import MLPRegressor
-            self.autoencoder = MLPRegressor(
-                hidden_layer_sizes=(64, 32, 16, 32, 64),
-                activation='relu',
-                solver='adam',
-                max_iter=200,
-                random_state=42,
-                early_stopping=True,
-                validation_fraction=0.1
+            artifact = joblib.load(path)
+            if artifact.get("feature_names") != self.feature_names:
+                raise ValueError("artifact feature schema mismatch")
+            self._apply_artifact(artifact)
+            if artifact.get("ae_backend") == "torch":
+                weights_path = os.path.join(models_dir or self.models_dir, artifact["ae_torch_weights"])
+                self.torch_model = AutoencoderPyTorch(input_dim=len(self.feature_names))
+                state = torch.load(weights_path, map_location="cpu", weights_only=True)
+                self.torch_model.load_state_dict(state)
+                self.torch_model.eval()
+            self.is_trained = True
+            self.status = "SUCCESS"
+            self.load_error = None
+            logger.info(
+                "Loaded fraud model version=%s backend=%s threshold=%.4f",
+                self.model_version, self.ae_backend, self.threshold,
             )
-            logger.info("Fallback to sklearn MLPRegressor")
+            return True
+        except Exception as exc:  # keep service alive in degraded mode
+            self.is_trained = False
+            self.status = "DEGRADED"
+            self.load_error = "%s: %s" % (type(exc).__name__, exc)
+            logger.error("Failed to load fraud model: %s", self.load_error)
+            return False
 
-    def _train_autoencoder(self):
-        """训练自编码器"""
-        if self.use_keras and self.keras_model is not None:
-            try:
-                self.keras_model.fit(
-                    self.X_train_scaled, self.X_train_scaled,
-                    epochs=50,
-                    batch_size=32,
-                    validation_split=0.1,
-                    verbose=0
-                )
-                logger.info("TensorFlow Autoencoder trained successfully")
-            except Exception as e:
-                logger.warning("TensorFlow training failed: %s", e)
+    def _apply_artifact(self, artifact):
+        self.scaler = artifact["scaler"]
+        self.isolation_forest = artifact["isolation_forest"]
+        self.local_outlier_factor = artifact["local_outlier_factor"]
+        self.one_class_svm = artifact["one_class_svm"]
+        self.sklearn_autoencoder = artifact.get("sklearn_autoencoder")
+        self.torch_model = None
+        self.ae_backend = artifact.get("ae_backend", "sklearn")
+        self.score_bounds = artifact.get("score_bounds", {})
+        self.threshold = float(artifact.get("threshold", DECISION_THRESHOLD_FLOOR))
+        self.model_version = artifact.get("model_version", "fraud-ensemble-v2")
 
-        elif self.use_torch and self.torch_model is not None:
-            try:
-                import torch
-                from torch.utils.data import DataLoader, TensorDataset
-
-                X_tensor = torch.FloatTensor(self.X_train_scaled)
-                dataset = TensorDataset(X_tensor, X_tensor)
-                dataloader = DataLoader(dataset, batch_size=32, shuffle=True)
-
-                self.torch_model.train()
-                for _ in range(50):
-                    for batch_x, batch_y in dataloader:
-                        self.torch_optimizer.zero_grad()
-                        outputs = self.torch_model(batch_x)
-                        loss = self.torch_criterion(outputs, batch_y)
-                        loss.backward()
-                        self.torch_optimizer.step()
-
-                logger.info("PyTorch Autoencoder trained successfully")
-            except Exception as e:
-                logger.warning("PyTorch training failed: %s", e)
-
-        elif self.autoencoder is not None:
-            try:
-                self.autoencoder.fit(self.X_train_scaled, self.X_train_scaled)
-                logger.info("sklearn Autoencoder trained successfully")
-            except Exception as e:
-                logger.warning("sklearn training failed: %s", e)
-
-    def _get_feature_vector(self, features):
-        """将特征字典转换为模型输入向量"""
-        feature_names = [
-            'amount_percentile', 'frequency_ratio', 'is_night',
-            'is_emulator', 'location_change', 'device_risk',
-            'velocity', 'hour', 'day_of_week', 'amount_zscore'
-        ]
-
-        feature_vector = []
-        for name in feature_names:
-            value = features.get(name, 0)
-            if isinstance(value, (int, float)):
-                feature_vector.append(value)
-            else:
-                feature_vector.append(0)
-
-        while len(feature_vector) < 10:
-            feature_vector.append(0)
-
-        return np.array(feature_vector[:10]).reshape(1, -1)
+    # ---------------------------------------------------------------- inference
+    def score_matrix(self, X_matrix):
+        """Return the fused risk score per row of an already extracted feature matrix."""
+        X = np.asarray(X_matrix, dtype=np.float64)
+        if not self.is_trained:
+            return np.array([self._rule_risk_from_vector(row) for row in X])
+        X_scaled = self.scaler.transform(X)
+        scores = {
+            "isolation_forest": self._normalised(
+                -self.isolation_forest.decision_function(X_scaled), "isolation_forest"
+            ),
+            "local_outlier_factor": self._normalised(
+                -self.local_outlier_factor.decision_function(X_scaled), "local_outlier_factor"
+            ),
+            "one_class_svm": self._normalised(
+                -self.one_class_svm.decision_function(X_scaled), "one_class_svm"
+            ),
+            "autoencoder": self._autoencoder_risk(X_scaled),
+        }
+        fused = sum(scores[name] * ENSEMBLE_WEIGHTS[name] for name in ENSEMBLE_WEIGHTS)
+        return np.clip(fused, 0.0, 1.0)
 
     def predict(self, transaction_data):
-        """预测交易是否为欺诈"""
-        logger.info("Running fraud detection on transaction: %s", transaction_data.get("transaction_id", "unknown"))
+        data = transaction_data or {}
+        transaction_id = data.get("transaction_id", "")
+        features = self.feature_engineering.extract_transaction_features(data)
+        vector = self.feature_engineering.extract_feature_vector(data)
+        features["feature_version"] = FEATURE_VERSION
 
-        features = self.feature_engineering.extract_transaction_features(transaction_data)
+        if not self.is_trained:
+            risk = float(self.score_matrix(vector)[0])
+            return self._build_response(
+                transaction_id,
+                risk,
+                {"rules_fallback": round(risk, 4)},
+                features,
+                status="DEGRADED",
+                backend="rules",
+            )
 
-        iso_forest_score = self._isolation_forest_predict(features)
-        lof_score = self._lof_predict(features)
-        svm_score = self._one_class_svm_predict(features)
-        ae_score = self._autoencoder_predict(features)
-
-        ensemble_score = (
-            iso_forest_score * 0.25 +
-            lof_score * 0.25 +
-            svm_score * 0.25 +
-            ae_score * 0.25
+        X_scaled = self.scaler.transform(vector)
+        sub_scores = {
+            "isolation_forest": float(self._normalised(-self.isolation_forest.decision_function(X_scaled), "isolation_forest")[0]),
+            "local_outlier_factor": float(self._normalised(-self.local_outlier_factor.decision_function(X_scaled), "local_outlier_factor")[0]),
+            "one_class_svm": float(self._normalised(-self.one_class_svm.decision_function(X_scaled), "one_class_svm")[0]),
+            "autoencoder": float(self._autoencoder_risk(X_scaled)[0]),
+        }
+        ensemble_score = float(
+            sum(sub_scores[name] * ENSEMBLE_WEIGHTS[name] for name in ENSEMBLE_WEIGHTS)
+        )
+        ensemble_score = min(max(ensemble_score, 0.0), 1.0)
+        return self._build_response(
+            transaction_id,
+            ensemble_score,
+            {name: round(value, 4) for name, value in sub_scores.items()},
+            features,
+            status=self.status,
+            backend=self.ae_backend,
         )
 
-        is_fraud = ensemble_score > self.threshold
-
-        result = {
-            "transaction_id": transaction_data.get("transaction_id", ""),
+    def _build_response(self, transaction_id, ensemble_score, model_scores, features, status, backend):
+        is_fraud = bool(ensemble_score >= self.threshold)
+        return {
+            "transaction_id": transaction_id,
             "is_fraud": is_fraud,
             "fraud_probability": round(ensemble_score, 4),
             "risk_level": self._get_risk_level(ensemble_score),
-            "model_scores": {
-                "isolation_forest": round(iso_forest_score, 4),
-                "local_outlier_factor": round(lof_score, 4),
-                "one_class_svm": round(svm_score, 4),
-                "autoencoder": round(ae_score, 4)
-            },
+            "threshold": round(self.threshold, 4),
+            "model_scores": model_scores,
             "features": features,
             "recommendation": "BLOCK" if is_fraud else "ALLOW",
-            "model_version": "sklearn_v1.0",
-            "timestamp": int(time.time() * 1000)
+            "model_version": self.model_version,
+            "backend": backend,
+            "status": status,
+            "timestamp": int(time.time() * 1000),
         }
 
-        logger.info("Fraud detection result: %s, score: %s", result["is_fraud"], ensemble_score)
-        return result
+    def _normalised(self, raw_scores, name):
+        bounds = self.score_bounds.get(name, [0.0, 1.0])
+        low, high = float(bounds[0]), float(bounds[1])
+        values = np.asarray(raw_scores, dtype=np.float64)
+        span = high - low
+        if span <= 1e-9:
+            return np.zeros_like(values)
+        return np.clip((values - low) / span, 0.0, 1.0)
 
-    def _isolation_forest_predict(self, features):
-        """Isolation Forest真实预测"""
-        try:
-            X = self._get_feature_vector(features)
-            X_scaled = self.scaler.transform(X)
+    def _autoencoder_risk(self, X_scaled):
+        if self.ae_backend == "torch" and self.torch_model is not None:
+            with torch.no_grad():
+                reconstructed = self.torch_model(torch.FloatTensor(X_scaled)).numpy()
+            errors = np.mean((X_scaled - reconstructed) ** 2, axis=1)
+        elif self.sklearn_autoencoder is not None:
+            reconstructed = self.sklearn_autoencoder.predict(X_scaled)
+            errors = np.mean((X_scaled - reconstructed) ** 2, axis=1)
+        else:
+            return np.zeros(X_scaled.shape[0])
+        bound_low = float(self.score_bounds.get("autoencoder", [0.0, 1.0])[0])
+        bound_high = float(self.score_bounds.get("autoencoder", [0.0, 1.0])[1])
+        span = max(bound_high - bound_low, 1e-9)
+        return np.clip((errors - bound_low) / span, 0.0, 1.0)
 
-            anomaly_score = self.isolation_forest.decision_function(X_scaled)
+    def _rule_risk_from_vector(self, vector):
+        """Deterministic rule fallback used when no artifact is available."""
+        amount_zscore = float(vector[0])
+        amount_percentile = float(vector[1])
+        frequency_ratio = float(vector[2])
+        is_night = float(vector[3])
+        is_emulator = float(vector[4])
+        location_change = float(vector[5])
+        device_risk = float(vector[6])
+        velocity = float(vector[9])
+        risk = 0.1
+        risk += min(max(amount_percentile, 0.0), 1.0) * 0.35
+        risk += min(max(amount_zscore, 0.0) / 2.0, 1.0) * 0.15
+        risk += min(max(frequency_ratio, 0.0), 1.0) * 0.15
+        risk += 0.05 if is_night else 0.0
+        risk += 0.2 if is_emulator else 0.0
+        risk += min(max(location_change, 0.0) / 500.0, 1.0) * 0.2
+        risk += min(max(device_risk - 0.2, 0.0), 1.0) * 0.2
+        risk += min(max(velocity, 0.0), 1.0) * 0.15
+        return float(min(risk, 1.0))
 
-            normalized_score = (anomaly_score - (-0.5)) / (0.5 - (-0.5))
-            normalized_score = np.clip(normalized_score, 0, 1)
-
-            return float(normalized_score)
-        except Exception as e:
-            logger.warning("IsolationForest prediction failed: %s", e)
-            return self._fallback_score(features, 'isolation_forest')
-
-    def _lof_predict(self, features):
-        """LOF真实预测"""
-        try:
-            X = self._get_feature_vector(features)
-            X_scaled = self.scaler.transform(X)
-
-            anomaly_score = self.local_outlier_factor.decision_function(X_scaled)
-
-            normalized_score = (anomaly_score - (-2)) / (2 - (-2))
-            normalized_score = np.clip(normalized_score, 0, 1)
-
-            return float(normalized_score)
-        except Exception as e:
-            logger.warning("LOF prediction failed: %s", e)
-            return self._fallback_score(features, 'lof')
-
-    def _one_class_svm_predict(self, features):
-        """One-Class SVM真实预测"""
-        try:
-            X = self._get_feature_vector(features)
-            X_scaled = self.scaler.transform(X)
-
-            anomaly_score = self.one_class_svm.decision_function(X_scaled)
-
-            normalized_score = (anomaly_score - (-1)) / (1 - (-1))
-            normalized_score = np.clip(normalized_score, 0, 1)
-
-            return float(normalized_score)
-        except Exception as e:
-            logger.warning("OneClassSVM prediction failed: %s", e)
-            return self._fallback_score(features, 'svm')
-
-    def _autoencoder_predict(self, features):
-        """Autoencoder真实预测 - 支持TensorFlow/PyTorch"""
-        try:
-            X = self._get_feature_vector(features)
-            X_scaled = self.scaler.transform(X)
-
-            reconstruction_error = 0.0
-
-            if self.use_keras and self.keras_model is not None:
-                X_reconstructed = self.keras_model.predict(X_scaled, verbose=0)
-                reconstruction_error = np.mean((X_scaled - X_reconstructed) ** 2)
-
-            elif self.use_torch and self.torch_model is not None:
-                import torch
-                self.torch_model.eval()
-                with torch.no_grad():
-                    X_tensor = torch.FloatTensor(X_scaled)
-                    X_reconstructed = self.torch_model(X_tensor).numpy()
-                    reconstruction_error = np.mean((X_scaled - X_reconstructed) ** 2)
-
-            elif self.autoencoder is not None:
-                X_reconstructed = self.autoencoder.predict(X_scaled)
-                reconstruction_error = np.mean((X_scaled - X_reconstructed) ** 2)
-
-            else:
-                return self._fallback_score(features, 'autoencoder')
-
-            max_error = 10.0
-            anomaly_score = 1 - min(reconstruction_error / max_error, 1)
-
-            return float(anomaly_score)
-
-        except Exception as e:
-            logger.warning("Autoencoder prediction failed: %s", e)
-            return self._fallback_score(features, 'autoencoder')
-
-    def _fallback_score(self, features, model_name):
-        """备用评分方法 - 基于规则"""
-        anomaly_score = 0.0
-
-        amount = features.get("amount_percentile", 0)
-        if amount > 0.8:
-            anomaly_score += 0.3
-        elif amount > 0.6:
-            anomaly_score += 0.15
-
-        if features.get("is_night", 0) == 1:
-            anomaly_score += 0.2
-
-        if features.get("is_emulator", 0) == 1:
-            anomaly_score += 0.4
-
-        frequency = features.get("frequency_ratio", 0)
-        if frequency > 0.5:
-            anomaly_score += 0.3
-
-        location_change = features.get("location_change", 0)
-        if location_change > 50:
-            anomaly_score += 0.25
-
-        device_risk = features.get("device_risk", 0)
-        if device_risk > 0.7:
-            anomaly_score += 0.2
-
-        velocity = features.get("velocity", 0)
-        if velocity > 0.8:
-            anomaly_score += 0.2
-
-        return min(anomaly_score, 1.0)
-
-    def _get_risk_level(self, score):
-        """获取风险等级"""
+    @staticmethod
+    def _get_risk_level(score):
         if score >= 0.8:
             return "CRITICAL"
-        elif score >= 0.6:
+        if score >= 0.6:
             return "HIGH"
-        elif score >= 0.4:
+        if score >= 0.4:
             return "MEDIUM"
         return "LOW"
-
-    def save_models(self, path="models/"):
-        """保存训练好的模型"""
-        os.makedirs(path, exist_ok=True)
-        try:
-            joblib.dump(self.isolation_forest, f"{path}isolation_forest.pkl")
-            joblib.dump(self.local_outlier_factor, f"{path}lof.pkl")
-            joblib.dump(self.one_class_svm, f"{path}ocsvm.pkl")
-            joblib.dump(self.scaler, f"{path}scaler.pkl")
-
-            if self.use_keras and self.keras_model is not None:
-                self.keras_model.save(f"{path}autoencoder_keras.h5")
-                logger.info("Keras model saved to %sautoencoder_keras.h5", path)
-
-            if self.use_torch and self.torch_model is not None:
-                import torch
-                torch.save(self.torch_model.state_dict(), f"{path}autoencoder_torch.pth")
-                logger.info("PyTorch model saved to %sautoencoder_torch.pth", path)
-
-            if self.autoencoder is not None:
-                joblib.dump(self.autoencoder, f"{path}autoencoder.pkl")
-
-            logger.info("All models saved to %s", path)
-        except Exception as e:
-            logger.error("Failed to save models: %s", e)
-
-    def load_models(self, path="models/"):
-        """加载预训练的模型"""
-        try:
-            self.isolation_forest = joblib.load(f"{path}isolation_forest.pkl")
-            self.local_outlier_factor = joblib.load(f"{path}lof.pkl")
-            self.one_class_svm = joblib.load(f"{path}ocsvm.pkl")
-            self.scaler = joblib.load(f"{path}scaler.pkl")
-
-            if os.path.exists(f"{path}autoencoder_keras.h5"):
-                from tensorflow import keras
-                self.keras_model = keras.models.load_model(f"{path}autoencoder_keras.h5")
-                self.use_keras = True
-                logger.info("Keras model loaded from %sautoencoder_keras.h5", path)
-
-            elif os.path.exists(f"{path}autoencoder_torch.pth"):
-                import torch
-                import torch.nn as nn
-
-                class AutoencoderPyTorch(nn.Module):
-                    def __init__(self, input_dim=10):
-                        super(AutoencoderPyTorch, self).__init__()
-                        self.encoder = nn.Sequential(
-                            nn.Linear(input_dim, 64),
-                            nn.ReLU(),
-                            nn.Linear(64, 32),
-                            nn.ReLU(),
-                            nn.Linear(32, 16),
-                            nn.ReLU()
-                        )
-                        self.decoder = nn.Sequential(
-                            nn.Linear(16, 32),
-                            nn.ReLU(),
-                            nn.Linear(32, 64),
-                            nn.ReLU(),
-                            nn.Linear(64, input_dim)
-                        )
-
-                    def forward(self, x):
-                        encoded = self.encoder(x)
-                        decoded = self.decoder(encoded)
-                        return decoded
-
-                self.torch_model = AutoencoderPyTorch(input_dim=10)
-                self.torch_model.load_state_dict(torch.load(f"{path}autoencoder_torch.pth"))
-                self.use_torch = True
-                logger.info("PyTorch model loaded from %sautoencoder_torch.pth", path)
-
-            elif os.path.exists(f"{path}autoencoder.pkl"):
-                self.autoencoder = joblib.load(f"{path}autoencoder.pkl")
-                logger.info("sklearn model loaded from %sautoencoder.pkl", path)
-
-            self.is_trained = True
-            logger.info("All models loaded from %s", path)
-        except Exception as e:
-            logger.error("Failed to load models: %s", e)

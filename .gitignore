@@ -41,4 +41,9 @@ build/
 *.iml
 
 server/venv
+server/.venv
+server/models/
+server/.pytest_cache/
+server/**/__pycache__/
+*.pyc
 .m2repo
